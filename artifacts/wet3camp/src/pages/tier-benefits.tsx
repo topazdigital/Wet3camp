@@ -165,7 +165,7 @@ function TierCard({
         </div>
       )}
 
-      <div className={`p-6 ${tier.popular ? 'pt-10' : ''}`} style={{ background: `linear-gradient(135deg, ${tier.color}12, transparent)` }}>
+      <div className={`p-4 sm:p-6 ${tier.popular ? 'pt-9 sm:pt-10' : ''}`} style={{ background: `linear-gradient(135deg, ${tier.color}12, transparent)` }}>
         <div className="flex items-center gap-3 mb-3">
           <div className="w-12 h-12 rounded-2xl flex items-center justify-center" style={{ background: tier.color + '20', border: `2px solid ${tier.color}40` }}>
             <span className="text-2xl">{tier.emoji}</span>
@@ -204,9 +204,9 @@ function TierCard({
         )}
       </div>
 
-      <div className="px-6 pb-6 flex-1">
+      <div className="flex-1 px-4 pb-4 sm:px-6 sm:pb-6">
         <p className="text-[10px] font-bold text-text-muted uppercase tracking-widest mb-3 mt-2">What's Included</p>
-        <ul className="space-y-2.5">
+        <ul className="space-y-2">
           {tier.benefits.map((b, i) => (
             <li key={i} className="flex items-start gap-2.5">
               <div className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5" style={{ background: tier.color + '25' }}>
@@ -268,10 +268,10 @@ export default function TierBenefitsPage() {
       <div className="flex-1 w-full min-w-0 pb-16 lg:pb-0">
         <Header />
 
-        <div className="max-w-6xl mx-auto px-4 py-8">
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
 
           {/* Page header */}
-          <div className="text-center mb-10">
+          <div className="mb-7 text-center sm:mb-10">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-[#FFD700]/10 border border-[#FFD700]/30 rounded-full text-[#FFD700] text-xs font-bold mb-4">
               <Crown size={13} /> Escort Profile Tiers
             </div>
@@ -291,7 +291,7 @@ export default function TierBenefitsPage() {
           </div>
 
           {/* Tier cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+          <div className="mb-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:mb-10 lg:grid-cols-4">
             {TIERS.map(tier => (
               <TierCard key={tier.id} tier={tier} isCurrentTier={user?.role === 'escort' && tier.id === currentTier} pricing={pricing} pricingLoading={pricingLoading} />
             ))}
@@ -299,14 +299,14 @@ export default function TierBenefitsPage() {
           {pricingError && <p className="mb-8 text-center text-xs text-[#EF4444]" role="status">{pricingError}</p>}
 
           {/* Key stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+          <div className="mb-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 lg:mb-10">
             {[
                 { emoji: '🖼️', value: '30',       label: 'Maximum Elite gallery photos' },
                 { emoji: '⭐', value: 'Top 3',    label: 'Advertised VIP search placement' },
                 { emoji: '👑', value: '3 tiers',  label: 'Optional monthly profile upgrades' },
                 { emoji: '🔄', value: 'Manual',   label: 'Renew monthly with M-Pesa' },
             ].map(stat => (
-              <div key={stat.label} className="bg-card-bg border border-color rounded-xl p-4 text-center">
+              <div key={stat.label} className="rounded-xl border border-color bg-card-bg p-3 text-center sm:p-4">
                 <p className="text-2xl mb-1">{stat.emoji}</p>
                 <p className="text-xl font-black text-[#FFD700]">{stat.value}</p>
                 <p className="text-[10px] text-text-muted mt-1 leading-snug">{stat.label}</p>
@@ -366,7 +366,7 @@ export default function TierBenefitsPage() {
           )}
 
           {/* FAQ */}
-          <div className="bg-card-bg border border-color rounded-2xl p-6 mb-8">
+          <div className="mb-8 rounded-2xl border border-color bg-card-bg p-4 sm:p-6">
             <h2 className="text-lg font-black text-text-light mb-4 flex items-center gap-2">
               <Flame size={16} className="text-[#8B0000]" /> Common Questions
             </h2>
@@ -389,7 +389,7 @@ export default function TierBenefitsPage() {
           <div className="text-center">
             <Link
               href="/tier-upgrade"
-              className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-[#8B0000] to-[#a00000] text-white font-black text-lg rounded-2xl hover:from-[#a00000] hover:to-[#8B0000] transition-all shadow-xl shadow-[#8B0000]/30"
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-[#8B0000] to-[#a00000] px-5 py-3 text-base font-black text-white shadow-xl shadow-[#8B0000]/30 transition-all hover:from-[#a00000] hover:to-[#8B0000] sm:px-8 sm:py-4 sm:text-lg"
             >
               <Crown size={20} /> Choose a Monthly Tier
             </Link>
