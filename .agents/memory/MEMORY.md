@@ -29,6 +29,7 @@
 - [Escort landing density](escort-landing-density.md) — Keep escort discovery and acquisition pages compact and responsive across phone, tablet, and desktop
 - [Escort feed posting](escort-feed-posting.md) — Escort social posts may contain text, emojis, photos, or videos and publish immediately
 - [Admin-managed escort pricing](admin-managed-escort-pricing.md) — Keep featured placement display prices and M-Pesa charges aligned; account subscriptions are separate
+- [Homepage carousel eligibility](homepage-carousel-eligibility.md) — Keep organic discovery to unclaimed listings; claimed owners need a paid placement
 - [PayHero callback verification](payhero-callback-verification.md) — STK callbacks wrap status and amount in `response`; verify the provider reference before activating paid tiers
 - [Profile analytics privacy](profile-analytics.md) — Count each active profile open publicly, including unclaimed listings; keep detailed analytics claim-scoped and anonymous
 - [Dynamic location SEO](dynamic-location-seo.md) — Use all active profiles, claimed or not, for location pages; keep indexing thresholds aligned across UI, crawler HTML, and sitemap
