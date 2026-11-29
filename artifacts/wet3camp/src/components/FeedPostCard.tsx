@@ -56,7 +56,7 @@ function CommentThread({ comments, parentId, depth = 0, onReply }: {
               </div>
               <div className="ml-1 mt-1 flex items-center gap-3">
                 <span className="text-[10px] text-text-muted">{timeAgo(comment.created_at)}</span>
-                <button type="button" onClick={() => onReply(comment.id, comment.author_name)} className="flex items-center gap-0.5 text-[10px] font-semibold text-[#d89191] hover:text-white">
+                <button type="button" onClick={() => onReply(comment.id, comment.author_name)} className="flex items-center gap-0.5 text-[10px] font-semibold text-[#FFD700] hover:text-white">
                   <CornerDownRight size={10} /> Reply
                 </button>
               </div>
@@ -302,8 +302,8 @@ export default function FeedPostCard({ post, onRemoved }: { post: FeedPost; onRe
 
         <div className="flex items-center justify-between border-t border-color/50 px-3 py-2.5 sm:px-4">
           <div className="flex items-center gap-4">
-            <button type="button" onClick={toggleLike} aria-pressed={isLiked} className={`flex items-center gap-1.5 text-xs transition-colors ${isLiked ? 'text-[#E91E63]' : 'text-text-muted hover:text-[#E91E63]'}`}>
-              <Heart size={16} className={isLiked ? 'fill-[#E91E63]' : ''} /><span className="font-semibold">{likeCount}</span>
+            <button type="button" onClick={toggleLike} aria-pressed={isLiked} className={`flex items-center gap-1.5 text-xs transition-colors ${isLiked ? 'text-[#FFD700]' : 'text-text-muted hover:text-[#FFD700]'}`}>
+              <Heart size={16} className={isLiked ? 'fill-[#FFD700]' : ''} /><span className="font-semibold">{likeCount}</span>
             </button>
             <button type="button" onClick={toggleComments} aria-expanded={showComments} className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text-light">
               <MessageCircle size={16} /><span className="font-semibold">{comments.length || (commentsLoaded ? 0 : '')}</span>
