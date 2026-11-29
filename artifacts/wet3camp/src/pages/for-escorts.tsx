@@ -128,7 +128,7 @@ export default function ForEscortsPage() {
               <div className="absolute bottom-0 left-0 h-40 w-full bg-gradient-to-t from-[#0a0a0a] to-transparent" />
             </div>
 
-            <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 py-8 sm:gap-8 sm:px-8 sm:py-10 md:grid-cols-[1.1fr_0.9fr] lg:px-12 lg:py-12">
+            <div className="mx-auto grid max-w-7xl items-center gap-6 px-5 py-6 sm:gap-8 sm:px-8 sm:py-8 md:grid-cols-[1.1fr_0.9fr] lg:px-12 lg:py-12">
               <div className="relative z-10 max-w-2xl">
                 <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-color bg-card-bg/80 px-3 py-1.5 text-[10px] font-semibold tracking-wide text-text-muted">
                   <MapPin size={13} className="text-secondary-color" />
@@ -209,7 +209,7 @@ export default function ForEscortsPage() {
             </div>
           </section>
 
-          <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12" aria-labelledby="directory-heading">
+          <section className="mx-auto max-w-7xl px-5 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-12" aria-labelledby="directory-heading">
             <div className="grid gap-5 md:grid-cols-[0.8fr_1.2fr] md:gap-8">
               <div>
                 <SectionEyebrow>For independent adults</SectionEyebrow>
@@ -244,7 +244,7 @@ export default function ForEscortsPage() {
             </div>
           </section>
 
-          <section id="visibility" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-8 sm:px-8 sm:py-10 lg:px-12 lg:py-12" aria-labelledby="visibility-heading">
+          <section id="visibility" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-6 sm:px-8 sm:py-8 lg:px-12 lg:py-12" aria-labelledby="visibility-heading">
             <div className="grid gap-5 md:grid-cols-[0.75fr_1.25fr] md:gap-8">
               <div>
                 <SectionEyebrow>Optional visibility</SectionEyebrow>
@@ -326,7 +326,7 @@ export default function ForEscortsPage() {
           </section>
 
           <section className="border-y border-color bg-card-bg" aria-labelledby="boundaries-heading">
-            <div className="mx-auto grid max-w-7xl gap-4 px-5 py-7 sm:px-8 sm:py-9 md:grid-cols-[1fr_1.1fr] lg:px-12 lg:py-10">
+            <div className="mx-auto grid max-w-7xl gap-4 px-5 py-6 sm:px-8 sm:py-8 md:grid-cols-[1fr_1.1fr] lg:px-12 lg:py-10">
               <div>
                 <SectionEyebrow>Clear boundaries</SectionEyebrow>
                 <h2 id="boundaries-heading" className="max-w-sm font-serif text-2xl leading-tight tracking-tight text-text-light sm:text-3xl">The directory ends where your arrangements begin.</h2>
@@ -346,7 +346,7 @@ export default function ForEscortsPage() {
             </div>
           </section>
 
-          <section className="mx-auto max-w-4xl px-5 py-8 sm:px-8 sm:py-10" aria-labelledby="faq-heading">
+          <section className="mx-auto max-w-4xl px-5 py-6 sm:px-8 sm:py-8" aria-labelledby="faq-heading">
             <div className="mb-4">
               <SectionEyebrow>Good to know</SectionEyebrow>
               <h2 id="faq-heading" className="font-serif text-2xl tracking-tight text-text-light sm:text-3xl">Before you list</h2>
