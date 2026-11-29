@@ -36,11 +36,11 @@ export default function BottomNav() {
           if ((tab as any).isLive) {
             return (
               <Link key={tab.href} href={tab.href} className="flex-1 flex flex-col items-center group relative">
-                <div className={`-mt-6 w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-200 ${active ? 'bg-[#E91E63] shadow-[#E91E63]/60' : 'bg-gradient-to-br from-[#8B0000] to-[#E91E63] shadow-[#8B0000]/50 group-hover:scale-105'}`}>
+                <div className={`-mt-6 w-14 h-14 rounded-full flex items-center justify-center shadow-xl transition-all duration-200 ${active ? 'bg-[#8B0000] shadow-[#8B0000]/60' : 'bg-gradient-to-br from-[#8B0000] to-[#a00000] shadow-[#8B0000]/50 group-hover:scale-105'}`}>
                   <Icon size={22} className="text-white" />
                   {!active && <span className="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#28a745] border-2 border-[#1a1a1a] animate-pulse" />}
                 </div>
-                <span className="text-[10px] font-medium leading-none mt-0.5 mb-1.5 text-[#E91E63]">{tab.label}</span>
+                <span className="text-[10px] font-medium leading-none mt-0.5 mb-1.5 text-[#FFD700]">{tab.label}</span>
               </Link>
             )
           }
