@@ -36,8 +36,8 @@ export default function LiveProfiles() {
     <div className="bg-dark-bg py-4 border-b border-color">
       <div className="px-4">
         <h2 className="text-sm font-bold text-text-light mb-3 flex items-center gap-2">
-          <div className="w-2 h-2 rounded-full bg-[#E91E63] animate-pulse" />
-          <Radio size={13} className="text-[#E91E63]" />
+          <div className="w-2 h-2 rounded-full bg-[#8B0000] animate-pulse" />
+          <Radio size={13} className="text-[#FFD700]" />
           Now Live
           <span className="text-[10px] text-text-muted font-normal">{sessions.length} streaming</span>
         </h2>
@@ -63,12 +63,12 @@ export default function LiveProfiles() {
                       </div>
                     </div>
                     {/* LIVE badge */}
-                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-[#E91E63] px-2 py-0.5 rounded-full border border-dark-bg">
+                    <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-[#8B0000] px-2 py-0.5 rounded-full border border-dark-bg">
                       <span className="w-1 h-1 rounded-full bg-white animate-pulse" />
                       <span className="text-[7px] font-black text-white leading-none tracking-wide">LIVE</span>
                     </div>
                   </div>
-                  <p className="text-[11px] text-text-light text-center max-w-[68px] truncate font-semibold group-hover:text-[#E91E63] transition-colors">
+                  <p className="text-[11px] text-text-light text-center max-w-[68px] truncate font-semibold group-hover:text-[#FFD700] transition-colors">
                     {s.name.split(' ')[0]}
                   </p>
                   <p className="text-[9px] text-text-muted text-center -mt-1">👁 {s.viewerCount}</p>
