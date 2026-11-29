@@ -55,7 +55,7 @@ function EliteCard({ escort, isFav, onFav }: { escort: ApiEscort; isFav: boolean
         </div>
 
         <button onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); onFav() }} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center backdrop-blur-sm hover:bg-black/70 transition-colors z-10">
-          <Heart size={15} className={isFav ? 'fill-[#E91E63] text-[#E91E63]' : 'text-white'} />
+          <Heart size={15} className={isFav ? 'fill-[#FFD700] text-[#FFD700]' : 'text-white'} />
         </button>
 
         <div className="absolute bottom-0 left-0 right-0 p-4">
@@ -63,7 +63,7 @@ function EliteCard({ escort, isFav, onFav }: { escort: ApiEscort; isFav: boolean
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-lg font-black text-white">{escort.name}</h3>
-                {escort.verified && <span className="w-5 h-5 rounded-full bg-[#2196F3] flex items-center justify-center"><Check size={10} className="text-white" /></span>}
+                {escort.verified && <span className="w-5 h-5 rounded-full bg-[#FFD700] flex items-center justify-center"><Check size={10} className="text-black" /></span>}
               </div>
               <p className="text-xs text-white/70 flex items-center gap-1 mt-0.5"><MapPin size={10} />{escort.area ? `${escort.area}, ` : ''}{escort.city}</p>
               <div className="flex items-center gap-1.5 mt-1.5">
@@ -120,13 +120,13 @@ function VIPCard({ escort, isFav, onFav }: { escort: ApiEscort; isFav: boolean; 
           <div className="absolute top-2 right-8 w-2 h-2 rounded-full bg-[#28a745] ring-2 ring-black/40" />
         )}
         <button onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); onFav() }} className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 flex items-center justify-center hover:bg-black/70 transition-colors z-10">
-          <Heart size={13} className={isFav ? 'fill-[#E91E63] text-[#E91E63]' : 'text-white'} />
+          <Heart size={13} className={isFav ? 'fill-[#FFD700] text-[#FFD700]' : 'text-white'} />
         </button>
 
         <div className="absolute bottom-0 left-0 right-0 p-3">
           <div className="flex items-center gap-1.5 mb-0.5">
             <h3 className="text-sm font-black text-white">{escort.name}</h3>
-            {escort.verified && <Check size={9} className="text-[#2196F3]" />}
+            {escort.verified && <Check size={9} className="text-[#FFD700]" />}
           </div>
           <p className="text-[10px] text-white/60 flex items-center gap-1"><MapPin size={9} />{escort.city}</p>
           <div className="flex items-center justify-between mt-2">
@@ -160,7 +160,7 @@ function StandardCard({ escort, isFav, onFav }: { escort: ApiEscort; isFav: bool
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-1.5">
           <h3 className="text-sm font-bold text-text-light truncate">{escort.name}</h3>
-          {escort.verified && <Check size={10} className="text-[#2196F3] flex-shrink-0" />}
+          {escort.verified && <Check size={10} className="text-[#FFD700] flex-shrink-0" />}
         </div>
         <p className="text-[11px] text-text-muted flex items-center gap-1 mt-0.5"><MapPin size={9} />{escort.city}</p>
         <div className="flex items-center gap-2 mt-1">
@@ -172,7 +172,7 @@ function StandardCard({ escort, isFav, onFav }: { escort: ApiEscort; isFav: bool
       </div>
       <div className="flex flex-col items-end gap-2">
         <button onClick={(ev) => { ev.preventDefault(); ev.stopPropagation(); onFav() }} className="z-10">
-          <Heart size={14} className={isFav ? 'fill-[#E91E63] text-[#E91E63]' : 'text-text-muted hover:text-[#E91E63] transition-colors'} />
+          <Heart size={14} className={isFav ? 'fill-[#FFD700] text-[#FFD700]' : 'text-text-muted hover:text-[#FFD700] transition-colors'} />
         </button>
         <p className="text-xs font-bold text-[#FFD700]">KES {(escort.price_incall || escort.price_hourly || 0).toLocaleString()}</p>
         <span className="text-[10px] px-2 py-1 bg-[#8B0000]/25 text-[#f0b6b6] rounded-lg font-semibold">
