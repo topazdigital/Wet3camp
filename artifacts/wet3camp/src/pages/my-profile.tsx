@@ -700,7 +700,7 @@ export default function MyProfile() {
                 <h3 className="text-sm font-bold text-text-light mb-4 flex items-center gap-2"><MapPin size={14} className="text-[#8B0000]"/>Add a Room Listing</h3>
                 <p className="text-[11px] text-text-muted mb-4">List a hotel room or private space on the Rooms page. Clients can browse and book it directly.</p>
                 <div className="space-y-3">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
                     <div>
                       <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5">Room Name *</label>
                       <input value={roomForm.name} onChange={e => setRoomForm(f => ({...f, name: e.target.value}))} placeholder="e.g. Deluxe Suite 201" className="w-full px-3 py-2.5 bg-dark-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#8B0000] transition-all"/>
@@ -802,7 +802,7 @@ export default function MyProfile() {
                     {editAge !== null && <p className="text-[10px] text-[#28a745] mt-1 flex items-center gap-1"><CheckCircle2 size={9}/> Age: {editAge} years old</p>}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
                     <div>
                       <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5">Height</label>
                       <select value={editHeight} onChange={e => setEditHeight(e.target.value)} className="w-full px-3.5 py-2.5 bg-dark-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#8B0000] transition-all appearance-none">
