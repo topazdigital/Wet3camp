@@ -304,8 +304,8 @@ export default function ProfilePage() {
                   {following ? <UserCheck size={13} /> : <UserPlus size={13} />}
                   {following ? 'Following' : 'Follow'}
                 </button>
-                <button onClick={() => setLiked(v => !v)} className={`p-2.5 rounded-full backdrop-blur-sm transition-all border ${liked ? 'bg-[#E91E63]/20 border-[#E91E63]/50' : 'bg-black/50 border-white/10'}`}>
-                  <Heart size={18} className={liked ? 'fill-[#E91E63] text-[#E91E63]' : 'text-white'} />
+                <button onClick={() => setLiked(v => !v)} className={`p-2.5 rounded-full backdrop-blur-sm transition-all border ${liked ? 'bg-[#FFD700]/15 border-[#FFD700]/50' : 'bg-black/50 border-white/10'}`}>
+                  <Heart size={18} className={liked ? 'fill-[#FFD700] text-[#FFD700]' : 'text-white'} />
                 </button>
               </>
             )}
@@ -464,8 +464,8 @@ export default function ProfilePage() {
                 </a>
                 {escort.phone && (
                   <div className="flex gap-2">
-                    <a href={`tel:${escort.phone}`} onClick={() => !isOwnProfile && trackProfileEvent(escort.id, 'call_click')} className="flex-1 py-2.5 bg-dark-bg border border-color text-text-light font-bold rounded-xl transition-all hover:border-[#28a745]/50 flex items-center justify-center gap-2 text-sm">
-                      <Phone size={14} className="text-[#28a745]" /> Call
+                    <a href={`tel:${escort.phone}`} onClick={() => !isOwnProfile && trackProfileEvent(escort.id, 'call_click')} className="flex-1 py-2.5 bg-dark-bg border border-color text-text-light font-bold rounded-xl transition-all hover:border-[#FFD700]/50 flex items-center justify-center gap-2 text-sm">
+                      <Phone size={14} className="text-[#FFD700]" /> Call
                     </a>
                     <a href={`sms:${escort.phone}`} onClick={() => !isOwnProfile && trackProfileEvent(escort.id, 'sms_click')} className="flex-1 py-2.5 bg-dark-bg border border-color text-text-light font-bold rounded-xl transition-all hover:border-[#25D366]/50 flex items-center justify-center gap-2 text-sm">
                       <MessageCircle size={14} className="text-[#25D366]" /> SMS
@@ -510,7 +510,7 @@ export default function ProfilePage() {
                 {!!escort.pricing?.video && (
                   <div className="grid grid-cols-3 gap-2 py-2 border-t border-color/50 items-center">
                     <p className="text-[11px] text-text-muted">Video Call</p>
-                    <p className="col-span-2 text-center text-sm font-black text-[#E91E63]">KES {escort.pricing.video.toLocaleString()}</p>
+                    <p className="col-span-2 text-center text-sm font-black text-[#FFD700]">KES {escort.pricing.video.toLocaleString()}</p>
                   </div>
                 )}
               </div>
@@ -638,8 +638,8 @@ export default function ProfilePage() {
 
                     {escort.phone && (
                       <div className="flex gap-2 mb-1">
-                        <a href={`tel:${escort.phone}`} onClick={() => !isOwnProfile && trackProfileEvent(escort.id, 'call_click')} className="flex-1 py-3 bg-dark-bg border border-color text-text-light font-bold rounded-xl transition-all hover:border-[#28a745]/50 flex items-center justify-center gap-2 text-sm">
-                          <Phone size={14} className="text-[#28a745]" /> Call
+                        <a href={`tel:${escort.phone}`} onClick={() => !isOwnProfile && trackProfileEvent(escort.id, 'call_click')} className="flex-1 py-3 bg-dark-bg border border-color text-text-light font-bold rounded-xl transition-all hover:border-[#FFD700]/50 flex items-center justify-center gap-2 text-sm">
+                          <Phone size={14} className="text-[#FFD700]" /> Call
                         </a>
                         <a href={`sms:${escort.phone}`} onClick={() => !isOwnProfile && trackProfileEvent(escort.id, 'sms_click')} className="flex-1 py-3 bg-dark-bg border border-color text-text-light font-bold rounded-xl transition-all hover:border-[#25D366]/50 flex items-center justify-center gap-2 text-sm">
                           <MessageCircle size={14} className="text-[#25D366]" /> SMS
@@ -662,8 +662,8 @@ export default function ProfilePage() {
                             <button onClick={() => toggleFollow(escort.id)} className={`w-full py-2.5 border rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 ${following ? 'bg-[#8B0000]/10 border-[#8B0000]/40 text-[#8B0000]' : 'bg-dark-bg border-color text-text-muted hover:border-text-muted'}`}>
                               {following ? <><UserCheck size={13} /> Following</> : <><Users size={13} /> Follow {escort.name.split(' ')[0]}</>}
                             </button>
-                            <button onClick={() => setLiked(v => !v)} className={`w-full py-2.5 border rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 ${liked ? 'bg-[#E91E63]/10 border-[#E91E63]/40 text-[#E91E63]' : 'bg-dark-bg border-color text-text-muted hover:border-text-muted'}`}>
-                              <Heart size={13} className={liked ? 'fill-[#E91E63]' : ''} /> {liked ? 'Saved' : 'Save to Favorites'}
+                            <button onClick={() => setLiked(v => !v)} className={`w-full py-2.5 border rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 ${liked ? 'bg-[#FFD700]/10 border-[#FFD700]/40 text-[#FFD700]' : 'bg-dark-bg border-color text-text-muted hover:border-text-muted'}`}>
+                              <Heart size={13} className={liked ? 'fill-[#FFD700]' : ''} /> {liked ? 'Saved' : 'Save to Favorites'}
                             </button>
                           </>
                         )}
