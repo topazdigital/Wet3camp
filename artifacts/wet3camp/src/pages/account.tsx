@@ -43,7 +43,7 @@ const statusTone = (status?: string) => {
   const value = (status || 'pending').toLowerCase()
   if (value === 'confirmed' || value === 'completed') return 'text-emerald-300 bg-emerald-300/10 border-emerald-300/15'
   if (value === 'cancelled' || value === 'declined' || value === 'rejected') return 'text-rose-300 bg-rose-300/10 border-rose-300/15'
-  return 'text-amber-200 bg-amber-200/10 border-amber-200/15'
+  return 'text-[#FFD700] bg-[#FFD700]/10 border-[#FFD700]/15'
 }
 const messageOf = (error: unknown) => error instanceof Error ? error.message : 'Something went wrong. Please try again.'
 
