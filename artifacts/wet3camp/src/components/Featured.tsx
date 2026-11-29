@@ -53,7 +53,7 @@ export default function Featured() {
           {/* Feature 4 */}
           <div className="bg-market-bg border border-market-border rounded-lg p-8 hover:border-secondary-color transition">
             <div className="w-12 h-12 bg-available-green/20 rounded-lg flex items-center justify-center mb-4">
-              <Zap className="text-available-green" size={24} />
+              <Zap className="text-secondary-color" size={24} />
             </div>
             <h3 className="text-lg font-bold text-text-light mb-2">Fast & Easy</h3>
             <p className="text-text-muted text-sm">
@@ -72,11 +72,11 @@ export default function Featured() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Standard Tier */}
             <div className="bg-market-bg border border-market-border rounded-lg p-8">
-              <div className="px-3 py-1 bg-available-green/20 text-available-green text-xs font-bold rounded w-fit mb-4">
+              <div className="px-3 py-1 bg-free-color/20 text-free-color text-xs font-bold rounded w-fit mb-4">
                 STANDARD
               </div>
               <h4 className="text-xl font-bold text-text-light mb-6">Standard</h4>
-              <p className="text-3xl font-bold text-text-light mb-6">From<br /><span className="text-available-green">$100</span></p>
+              <p className="text-3xl font-bold text-text-light mb-6">From<br /><span className="text-secondary-color">$100</span></p>
               <ul className="space-y-3 mb-8 text-text-muted text-sm">
                 <li>✓ Verified profile</li>
                 <li>✓ Standard messaging</li>
