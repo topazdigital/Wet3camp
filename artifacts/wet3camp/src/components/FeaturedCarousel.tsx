@@ -13,7 +13,7 @@ const DISCOVERY_HISTORY_LIMIT = 36
 const DISCOVERY_HISTORY_KEY = 'wet3camp:homepage-discovery-history:v1'
 
 const TIER_BADGE: Record<string, { bg: string; text: string }> = {
-  elite:   { bg: '#8B000060', text: '#FF6B6B' },
+  elite:   { bg: '#8B000060', text: '#FFD700' },
   vip:     { bg: '#B8860B60', text: '#B8860B' },
   premium: { bg: '#FFD70020', text: '#FFD700' },
 }
