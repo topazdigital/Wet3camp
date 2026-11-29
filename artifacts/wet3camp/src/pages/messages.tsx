@@ -277,7 +277,7 @@ function MsgContent({ msg, onJoinCall }: { msg: Msg; onJoinCall: (roomId: string
         </div>
         <button
           onClick={() => onJoinCall(parsed.callRoomId!, parsed.msgType as 'vcall' | 'acall')}
-          className={`w-full py-2 px-3 rounded-lg text-xs font-bold transition-colors ${isVideo ? 'bg-[#2196F3] hover:bg-[#1976D2] text-white' : 'bg-[#28a745] hover:bg-[#218838] text-white'}`}
+          className={`w-full py-2 px-3 rounded-lg text-xs font-bold transition-colors ${isVideo ? 'bg-[#8B0000] hover:bg-[#a00000] text-white' : 'bg-[#FFD700] hover:bg-[#e6c200] text-[#0A0A0A]'}`}
         >
           {isVideo ? '🎥 Join Video Call' : '📞 Join Voice Call'}
         </button>
@@ -895,10 +895,10 @@ export default function MessagesPage() {
                   >
                     <Calendar size={13} /> Book
                   </button>
-                  <button onClick={() => startCall('acall')} className="p-2 text-text-muted hover:text-[#28a745] rounded-lg hover:bg-dark-bg transition-colors" title="Voice Call">
+                  <button onClick={() => startCall('acall')} className="p-2 text-text-muted hover:text-[#FFD700] rounded-lg hover:bg-dark-bg transition-colors" title="Voice Call">
                     <Phone size={16} />
                   </button>
-                  <button onClick={() => startCall('vcall')} className="p-2 text-text-muted hover:text-[#2196F3] rounded-lg hover:bg-dark-bg transition-colors" title="Video Call">
+                  <button onClick={() => startCall('vcall')} className="p-2 text-text-muted hover:text-[#FFD700] rounded-lg hover:bg-dark-bg transition-colors" title="Video Call">
                     <Video size={16} />
                   </button>
                   <button className="p-2 text-text-muted hover:text-text-light rounded-lg hover:bg-dark-bg transition-colors"><MoreVertical size={16} /></button>
@@ -992,8 +992,8 @@ export default function MessagesPage() {
                         disabled={uploading}
                         className="flex flex-col items-center gap-1 group"
                       >
-                        <div className="w-11 h-11 rounded-2xl bg-[#2196F3]/10 border border-[#2196F3]/30 flex items-center justify-center group-hover:bg-[#2196F3]/20 transition-colors">
-                          <ImageIcon size={18} className="text-[#2196F3]" />
+                        <div className="w-11 h-11 rounded-2xl bg-[#FFD700]/10 border border-[#FFD700]/30 flex items-center justify-center group-hover:bg-[#FFD700]/20 transition-colors">
+                          <ImageIcon size={18} className="text-[#FFD700]" />
                         </div>
                         <span className="text-[9px] text-text-muted">Photo/Video</span>
                       </button>
@@ -1002,8 +1002,8 @@ export default function MessagesPage() {
                         disabled={uploading}
                         className="flex flex-col items-center gap-1 group"
                       >
-                        <div className="w-11 h-11 rounded-2xl bg-[#FF9800]/10 border border-[#FF9800]/30 flex items-center justify-center group-hover:bg-[#FF9800]/20 transition-colors">
-                          <FileText size={18} className="text-[#FF9800]" />
+                        <div className="w-11 h-11 rounded-2xl bg-[#FFD700]/10 border border-[#FFD700]/30 flex items-center justify-center group-hover:bg-[#FFD700]/20 transition-colors">
+                          <FileText size={18} className="text-[#FFD700]" />
                         </div>
                         <span className="text-[9px] text-text-muted">Document</span>
                       </button>
@@ -1016,7 +1016,7 @@ export default function MessagesPage() {
                       onClick={() => { setShowAttachMenu(v => !v); setShowEmojiPicker(false) }}
                       disabled={uploading}
                       className={`p-2 rounded-xl hover:bg-dark-bg transition-colors flex-shrink-0 ${
-                        showAttachMenu ? 'text-[#2196F3]' : uploading ? 'text-text-muted opacity-50' : 'text-text-muted hover:text-text-light'
+                        showAttachMenu ? 'text-[#FFD700]' : uploading ? 'text-text-muted opacity-50' : 'text-text-muted hover:text-text-light'
                       }`}
                       title="Attach"
                     >
