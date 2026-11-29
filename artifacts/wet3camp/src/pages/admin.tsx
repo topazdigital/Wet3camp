@@ -2188,7 +2188,7 @@ function ReportsTab() {
   )
 }
 
-function ClaimsTab() {
+function ClaimsTab({ onClaimsChanged }: { onClaimsChanged: () => void }) {
   const [claims, setClaims] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [actionLoading, setActionLoading] = useState<string | null>(null)
@@ -2238,8 +2238,9 @@ function ClaimsTab() {
   const handleAction = async (id: string, action: 'approve' | 'reject') => {
     setActionLoading(id + '_' + action)
     try {
-      const result = await adminFetch(`/admin/claims/${id}/${action}`, { method: 'PATCH' }) ?? {}
+      const result = await adminFetch(`/admin/claims/${id}/${action}`, { method: 'POST' }) ?? {}
       setClaims(prev => prev.map(c => String(c.id) === id ? { ...c, status: action === 'approve' ? 'approved' : 'rejected' } : c))
+      onClaimsChanged()
       const emailNote = result?.emailSent
         ? ' Claimant was notified by email.'
         : ' No email was sent; the claimant can check the claim page for updates.'
@@ -3168,6 +3169,7 @@ function EscortsTab() {
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('Overview')
   const [supportUnreadCount, setSupportUnreadCount] = useState<number | null>(null)
+  const [pendingClaimsCount, setPendingClaimsCount] = useState<number | null>(null)
   const [mods, setMods] = useState<Moderator[]>(INIT_MODS)
   const [modsLoading, setModsLoading] = useState(false)
   const [modsError, setModsError] = useState('')
@@ -3179,12 +3181,24 @@ function AdminDashboard() {
   const { logout } = useAuth()
   const supportUnreadLabel = supportUnreadCount !== null && supportUnreadCount > 99 ? '99+' : String(supportUnreadCount ?? 0)
   const hasUnreadSupportMessages = (supportUnreadCount ?? 0) > 0
+  const pendingClaimsLabel = pendingClaimsCount !== null && pendingClaimsCount > 99 ? '99+' : String(pendingClaimsCount ?? 0)
+  const hasPendingClaims = (pendingClaimsCount ?? 0) > 0
 
   const refreshSupportUnreadCount = useCallback(async () => {
     try {
       const result = await adminFetch('/support/admin/unread-count')
       const count = Number(result?.unreadCount)
       if (Number.isSafeInteger(count) && count >= 0) setSupportUnreadCount(count)
+    } catch {
+      // Preserve the last known count if the admin API is temporarily unavailable.
+    }
+  }, [])
+
+  const refreshPendingClaimsCount = useCallback(async () => {
+    try {
+      const result = await adminFetch('/admin/claims/pending-count')
+      const count = Number(result?.pendingCount)
+      if (Number.isSafeInteger(count) && count >= 0) setPendingClaimsCount(count)
     } catch {
       // Preserve the last known count if the admin API is temporarily unavailable.
     }
@@ -3200,6 +3214,12 @@ function AdminDashboard() {
       window.removeEventListener(SUPPORT_UNREAD_REFRESH_EVENT, refreshFromInbox)
     }
   }, [refreshSupportUnreadCount])
+
+  useEffect(() => {
+    void refreshPendingClaimsCount()
+    const timer = window.setInterval(() => { void refreshPendingClaimsCount() }, 15000)
+    return () => window.clearInterval(timer)
+  }, [refreshPendingClaimsCount])
 
   useEffect(() => {
     if (activeTab !== 'Moderators') return
@@ -3270,6 +3290,19 @@ function AdminDashboard() {
               <span className="rounded-full bg-[#FFD700] px-1.5 py-0.5 text-[9px] font-bold leading-none text-[#0a0a0a]" aria-live="polite">{supportUnreadLabel}</span>
             </button>
           )}
+          {hasPendingClaims && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('Claims')}
+              aria-label={`Open profile claims, ${pendingClaimsCount} pending`}
+              data-testid="button-open-pending-claims"
+              className="xl:hidden inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#EF4444]/40 bg-[#EF4444]/10 px-2 py-1.5 text-[10px] font-semibold text-[#EF4444] hover:bg-[#EF4444]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#EF4444] sm:gap-2 sm:px-3 sm:py-2 sm:text-xs"
+            >
+              <CheckCircle2 size={14} />
+              <span className="hidden sm:inline">Claims</span>
+              <span className="rounded-full bg-[#EF4444] px-1.5 py-0.5 text-[9px] font-bold leading-none text-white" aria-live="polite">{pendingClaimsLabel}</span>
+            </button>
+          )}
           <button onClick={logout} className="px-3 py-1.5 border border-[#EF4444]/30 text-[#EF4444] text-xs rounded-xl hover:bg-[#EF4444]/10 transition-all">Sign Out</button>
         </div>
 
@@ -3291,7 +3324,11 @@ function AdminDashboard() {
               >
                 {TABS.map(tab => (
                   <option key={tab} value={tab}>
-                    {tab === 'Support' && hasUnreadSupportMessages ? `Support (${supportUnreadLabel} new)` : tab}
+                    {tab === 'Support' && hasUnreadSupportMessages
+                      ? `Support (${supportUnreadLabel} new)`
+                      : tab === 'Claims' && hasPendingClaims
+                        ? `Claims (${pendingClaimsLabel} pending)`
+                        : tab}
                   </option>
                 ))}
               </select>
@@ -3304,6 +3341,9 @@ function AdminDashboard() {
                 {tab}
                 {tab === 'Support' && hasUnreadSupportMessages && (
                   <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-[#FFD700] px-1 py-0.5 text-[9px] font-bold leading-none text-[#0a0a0a]" aria-label={`${supportUnreadCount} unread support messages`} data-testid="support-tab-unread-count">{supportUnreadLabel}</span>
+                )}
+                {tab === 'Claims' && hasPendingClaims && (
+                  <span className="inline-flex min-w-4 items-center justify-center rounded-full bg-[#EF4444] px-1 py-0.5 text-[9px] font-bold leading-none text-white" aria-label={`${pendingClaimsCount} pending profile claims`} data-testid="claims-tab-pending-count">{pendingClaimsLabel}</span>
                 )}
               </button>
             ))}
@@ -3363,7 +3403,7 @@ function AdminDashboard() {
           {activeTab === 'Gallery' && <AdminPhotoGallery adminFetch={adminFetch} />}
 
           {/* ── CLAIMS ── */}
-          {activeTab === 'Claims' && <ClaimsTab />}
+          {activeTab === 'Claims' && <ClaimsTab onClaimsChanged={refreshPendingClaimsCount} />}
 
           {/* ── SUPPORT ── */}
           {activeTab === 'Support' && <AdminSupportInbox adminFetch={adminFetch} />}
