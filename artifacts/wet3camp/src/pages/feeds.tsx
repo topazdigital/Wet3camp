@@ -248,8 +248,8 @@ function FeedPost({ escort }: { escort: any }) {
       <div className="px-4 py-3 border-t border-color/50">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-5">
-            <button onClick={toggleLike} className={`flex items-center gap-1.5 text-xs transition-all ${isLiked ? 'text-[#E91E63]' : 'text-text-muted hover:text-[#E91E63]'}`}>
-              <Heart size={15} className={isLiked ? 'fill-[#E91E63]' : ''} />
+            <button onClick={toggleLike} className={`flex items-center gap-1.5 text-xs transition-all ${isLiked ? 'text-[#FFD700]' : 'text-text-muted hover:text-[#FFD700]'}`}>
+              <Heart size={15} className={isLiked ? 'fill-[#FFD700]' : ''} />
               <span className="font-semibold">{likeCount}</span>
             </button>
             <button onClick={handleToggleComments} className="flex items-center gap-1.5 text-xs text-text-muted hover:text-text-light transition-colors">
