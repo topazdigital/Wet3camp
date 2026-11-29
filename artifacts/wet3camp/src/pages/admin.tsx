@@ -277,7 +277,7 @@ function TextSettingField({ label, placeholder, settingKey, hint, type: inputTyp
           value={value}
           onChange={e => setValue(e.target.value)}
           placeholder={placeholder}
-          className="flex-1 px-3.5 py-2.5 bg-dark-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/40 focus:outline-none focus:border-[#FF9800] transition-all"
+          className="flex-1 px-3.5 py-2.5 bg-dark-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/40 focus:outline-none focus:border-[#FFD700] transition-all"
         />
         <button
           onClick={save}
@@ -696,7 +696,7 @@ function ClientsTab() {
                   </td>
                   <td data-label="Email" className="px-4 py-3 text-text-muted">{c.email}</td>
                   <td data-label="Role" className="px-4 py-3">
-                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${c.role==='admin'?'bg-[#8B0000]/20 text-[#8B0000]':c.role==='escort'?'bg-[#FF9800]/20 text-[#FF9800]':'bg-[#2196F3]/20 text-[#2196F3]'}`}>{c.role}</span>
+                    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${c.role==='admin'?'bg-[#8B0000]/20 text-[#8B0000]':c.role==='escort'?'bg-[#B8860B]/20 text-[#FFD700]':'bg-[#FFD700]/10 text-[#FFD700]'}`}>{c.role}</span>
                   </td>
                   <td data-label="Phone" className="px-4 py-3 text-text-muted">{c.phone || '—'}</td>
                   <td data-label="Joined" className="px-4 py-3 text-text-muted">{c.created_at ? new Date(c.created_at).toLocaleDateString() : '—'}</td>
@@ -714,7 +714,7 @@ function ClientsTab() {
                       </span>
                     ) : (
                       <div className="flex items-center gap-2">
-                        <span className={`text-[10px] font-semibold ${Boolean(c.escort_profile_verified) ? 'text-[#FF9800]' : 'text-[#FFD700]'}`}>
+                        <span className="text-[10px] font-semibold text-[#FFD700]">
                           {Boolean(c.escort_profile_verified) ? 'Inactive profile' : 'Pending review'}
                         </span>
                         <button
@@ -738,7 +738,7 @@ function ClientsTab() {
                           disabled={actionLoading === `view-${c.id}`}
                           title={c.role === 'escort' && !c.escort_profile_id ? 'View profile setup' : 'View As User'}
                           data-testid={`button-view-as-user-${c.id}`}
-                          className="p-1.5 text-[#2196F3] rounded-lg hover:bg-dark-bg disabled:opacity-50"
+                          className="p-1.5 text-[#FFD700] rounded-lg hover:bg-dark-bg disabled:opacity-50"
                         >{actionLoading === `view-${c.id}` ? <div className="w-3 h-3 border border-current/40 border-t-current rounded-full animate-spin"/> : <Eye size={13}/>}</button>
                       )}
                       {c.role !== 'admin' && (
@@ -750,7 +750,7 @@ function ClientsTab() {
                               title="Deactivate account"
                               aria-label={`Deactivate ${c.display_name || c.username || 'user'} account`}
                               data-testid={`button-deactivate-user-${c.id}`}
-                              className="p-1.5 text-[#FF9800] rounded-lg hover:bg-dark-bg disabled:opacity-50"
+                              className="p-1.5 text-[#FFD700] rounded-lg hover:bg-dark-bg disabled:opacity-50"
                             >{actionLoading === `deactivate-${c.id}` ? <div className="w-3 h-3 border border-current/40 border-t-current rounded-full animate-spin"/> : <XCircle size={13}/>}</button>
                           ) : (
                             <button
@@ -922,7 +922,7 @@ function OverviewStats() {
   }, [])
   const items = [
     { icon: Users,      label: 'Total Escorts',  value: stats ? String(stats.escorts)  : '…', color: '#8B0000'  },
-    { icon: Users,      label: 'Registered Users',value: stats ? String(stats.users)   : '…', color: '#2196F3'  },
+    { icon: Users,      label: 'Registered Users',value: stats ? String(stats.users)   : '…', color: '#FFD700'  },
     { icon: Calendar,   label: 'Total Bookings', value: stats ? String(stats.bookings)  : '…', color: '#28a745' },
     { icon: Star,       label: 'Pending Approval',value: stats ? String(stats.pending) : '…', color: '#FFD700'  },
   ]
@@ -1008,7 +1008,7 @@ function PendingApprovals() {
               }
               <div className="flex-1 min-w-0"><p className="text-xs font-semibold text-text-light truncate">{e.name}</p><p className="text-[10px] text-text-muted">{e.city||'—'} · {e.tier||'Standard'}</p></div>
               <div className="flex gap-1.5 flex-shrink-0">
-                <button data-testid={`button-review-escort-${e.id}`} disabled={reviewLoading || !!actionLoading} onClick={() => openReview(e)} className="px-2.5 py-1 bg-[#2196F3]/20 text-[#2196F3] text-[10px] font-bold rounded-lg border border-[#2196F3]/30 hover:bg-[#2196F3]/30 disabled:opacity-50">Photos</button>
+                <button data-testid={`button-review-escort-${e.id}`} disabled={reviewLoading || !!actionLoading} onClick={() => openReview(e)} className="px-2.5 py-1 bg-[#FFD700]/10 text-[#FFD700] text-[10px] font-bold rounded-lg border border-[#FFD700]/30 hover:bg-[#FFD700]/20 disabled:opacity-50">Photos</button>
                 <button data-testid={`button-approve-escort-${e.id}`} disabled={!!actionLoading} onClick={() => handleApprovalAction(String(e.id), 'verify')} className="px-2.5 py-1 bg-[#28a745]/20 text-[#28a745] text-[10px] font-bold rounded-lg border border-[#28a745]/30 hover:bg-[#28a745]/30 disabled:opacity-50">{actionLoading === `${e.id}_verify` ? 'Approving…' : 'Approve'}</button>
                 <button data-testid={`button-reject-escort-${e.id}`} disabled={!!actionLoading} onClick={() => handleApprovalAction(String(e.id), 'reject')} className="px-2.5 py-1 bg-[#EF4444]/20 text-[#EF4444] text-[10px] font-bold rounded-lg border border-[#EF4444]/30 hover:bg-[#EF4444]/30 disabled:opacity-50">{actionLoading === `${e.id}_reject` ? 'Rejecting…' : 'Reject'}</button>
               </div>
@@ -1113,9 +1113,9 @@ function SmtpTestButton() {
         <button
           onClick={() => send()}
           disabled={status === 'loading'}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${status==='ok'?'bg-[#28a745] text-white':status==='err'?'bg-[#EF4444] text-white':'bg-[#FF9800]/20 text-[#FF9800] border border-[#FF9800]/30 hover:bg-[#FF9800]/30'}`}
+          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${status==='ok'?'bg-[#28a745] text-white':status==='err'?'bg-[#EF4444] text-white':'bg-[#FFD700]/10 text-[#FFD700] border border-[#FFD700]/30 hover:bg-[#FFD700]/20'}`}
         >
-          {status==='loading' ? <div className="w-3 h-3 border-2 border-[#FF9800]/30 border-t-[#FF9800] rounded-full animate-spin" /> : <Mail size={12}/>}
+          {status==='loading' ? <div className="w-3 h-3 border-2 border-[#FFD700]/30 border-t-[#FFD700] rounded-full animate-spin" /> : <Mail size={12}/>}
           {status==='loading'?'Sending…':status==='ok'?'✓ Sent':status==='err'?'✕ Failed':'Test (self)'}
         </button>
         <input
@@ -1140,9 +1140,9 @@ function SmtpTestButton() {
         <button
           onClick={checkDns}
           disabled={dnsLoading}
-          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-[#0a1a2a] text-[#4fc3f7] border border-[#1a3a5a]/40 hover:bg-[#0d2236] transition-all whitespace-nowrap"
+          className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold bg-[#FFD700]/10 text-[#FFD700] border border-[#FFD700]/30 hover:bg-[#FFD700]/20 transition-all whitespace-nowrap"
         >
-          {dnsLoading ? <div className="w-3 h-3 border-2 border-[#4fc3f7]/30 border-t-[#4fc3f7] rounded-full animate-spin" /> : <Globe size={12}/>}
+          {dnsLoading ? <div className="w-3 h-3 border-2 border-[#FFD700]/30 border-t-[#FFD700] rounded-full animate-spin" /> : <Globe size={12}/>}
           {dnsLoading ? 'Checking DNS…' : '🔍 Check Email Deliverability (SPF/DKIM/DMARC)'}
         </button>
         {dns && !dns.error && (
@@ -2029,7 +2029,7 @@ function ReportsTab() {
 
   const statusColor: Record<string, string> = {
     pending: '#FFD700',
-    reviewed: '#2196F3',
+    reviewed: '#FFD700',
     dismissed: '#6B7280',
     actioned: '#EF4444',
   }
@@ -2103,7 +2103,7 @@ function ReportsTab() {
                   <td data-label="Actions" className="px-3 py-2.5">
                     {r.status === 'pending' && (
                       <div className="flex gap-1">
-                        <button disabled={updating === r.id} onClick={() => updateStatus(r.id, 'reviewed')} className="px-2 py-1 bg-[#2196F3]/10 border border-[#2196F3]/30 text-[#2196F3] text-[10px] font-bold rounded-lg hover:bg-[#2196F3]/20 transition-colors disabled:opacity-50">Review</button>
+                        <button disabled={updating === r.id} onClick={() => updateStatus(r.id, 'reviewed')} className="px-2 py-1 bg-[#FFD700]/10 border border-[#FFD700]/30 text-[#FFD700] text-[10px] font-bold rounded-lg hover:bg-[#FFD700]/20 transition-colors disabled:opacity-50">Review</button>
                         <button disabled={updating === r.id} onClick={() => updateStatus(r.id, 'actioned')} className="px-2 py-1 bg-[#EF4444]/10 border border-[#EF4444]/30 text-[#EF4444] text-[10px] font-bold rounded-lg hover:bg-[#EF4444]/20 transition-colors disabled:opacity-50">Action</button>
                         <button disabled={updating === r.id} onClick={() => updateStatus(r.id, 'dismissed')} className="px-2 py-1 bg-dark-bg border border-color text-text-muted text-[10px] font-bold rounded-lg hover:border-text-muted transition-colors disabled:opacity-50">Dismiss</button>
                       </div>
@@ -2130,7 +2130,7 @@ function ReportsTab() {
             {feedReports.filter(report => report.status === 'pending').length} pending
           </span>
         </div>
-        {feedError && <p role="alert" className="rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/10 px-3 py-2 text-xs text-[#ff9d9d]">{feedError}</p>}
+        {feedError && <p role="alert" className="rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/10 px-3 py-2 text-xs text-[#EF4444]">{feedError}</p>}
         {feedLoading ? (
           <div className="py-8 text-center text-xs text-text-muted">Loading feed reports…</div>
         ) : feedReports.length === 0 && !feedError ? (
@@ -2169,7 +2169,7 @@ function ReportsTab() {
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-color/60 pt-3">
                     {report.status === 'pending' && (
                       <>
-                        <button disabled={feedUpdating === report.id} onClick={() => updateFeedStatus(report.id, 'reviewed')} className="rounded-lg border border-[#2196F3]/30 bg-[#2196F3]/10 px-3 py-1.5 text-[10px] font-bold text-[#2196F3] disabled:opacity-50">Mark reviewed</button>
+                        <button disabled={feedUpdating === report.id} onClick={() => updateFeedStatus(report.id, 'reviewed')} className="rounded-lg border border-[#FFD700]/30 bg-[#FFD700]/10 px-3 py-1.5 text-[10px] font-bold text-[#FFD700] disabled:opacity-50">Mark reviewed</button>
                         <button disabled={feedUpdating === report.id} onClick={() => updateFeedStatus(report.id, 'actioned')} className="rounded-lg border border-[#EF4444]/30 bg-[#EF4444]/10 px-3 py-1.5 text-[10px] font-bold text-[#EF4444] disabled:opacity-50">Hide post</button>
                         <button disabled={feedUpdating === report.id} onClick={() => updateFeedStatus(report.id, 'dismissed')} className="rounded-lg border border-color bg-dark-bg px-3 py-1.5 text-[10px] font-bold text-text-muted disabled:opacity-50">Dismiss</button>
                       </>
@@ -2394,13 +2394,13 @@ function RevenueDashboard() {
 
   const { summary, daily, topEscorts, byCity } = data
   const tierColor: Record<string, string> = { elite: '#8B0000', vip: '#B8860B', premium: '#FFD700', standard: '#6c757d' }
-  const cityColors = ['#8B0000','#E91E63','#FF9800','#2196F3','#28a745','#9C27B0','#00BCD4']
+  const cityColors = ['#8B0000','#FFD700','#B8860B','#a00000','#6c757d','#e6c200','#5c0000']
 
   const statCards = [
     { label: 'Total Revenue', value: `KES ${Number(summary.totalRevenue).toLocaleString()}`, icon: DollarSign, color: '#FFD700' },
     { label: 'Paid Transactions', value: summary.paidCount, icon: CheckCircle2, color: '#28a745' },
-    { label: 'Pending Payments', value: summary.pendingCount, icon: AlertTriangle, color: '#FF9800' },
-    { label: 'Average Payment', value: summary.paidCount > 0 ? `KES ${Math.round(summary.totalRevenue / summary.paidCount).toLocaleString()}` : '—', icon: TrendingUp, color: '#2196F3' },
+    { label: 'Pending Payments', value: summary.pendingCount, icon: AlertTriangle, color: '#FFD700' },
+    { label: 'Average Payment', value: summary.paidCount > 0 ? `KES ${Math.round(summary.totalRevenue / summary.paidCount).toLocaleString()}` : '—', icon: TrendingUp, color: '#FFD700' },
   ]
 
   return (
@@ -2473,7 +2473,7 @@ function RevenueDashboard() {
         {/* Revenue by city */}
         <div className="bg-card-bg border border-color rounded-2xl p-4 sm:p-5">
           <h3 className="text-sm font-bold text-text-light mb-4 flex items-center gap-2">
-            <MapPin size={14} className="text-[#E91E63]"/>Revenue by City
+            <MapPin size={14} className="text-[#FFD700]"/>Revenue by City
           </h3>
           {byCity.length === 0
             ? <p className="text-xs text-text-muted text-center py-6">No city data yet.</p>
@@ -3097,7 +3097,7 @@ function EscortsTab() {
                                   .finally(() => setActionLoading(null))
                               }}
                               disabled={actionLoading === e.id + '_view'}
-                              className="p-1.5 text-[#2196F3] hover:bg-dark-bg rounded-lg disabled:opacity-50"
+                              className="p-1.5 text-[#FFD700] hover:bg-dark-bg rounded-lg disabled:opacity-50"
                               title={e.user_id ? 'View as linked escort account' : 'Preview public profile; no login account is linked'}
                               data-testid={`button-view-as-escort-${e.id}`}
                             >{actionLoading === e.id + '_view' ? <div className="w-3.5 h-3.5 border border-current/40 border-t-current rounded-full animate-spin"/> : <Eye size={13}/>}</button>
@@ -3105,11 +3105,11 @@ function EscortsTab() {
                               <button
                                 onClick={() => handleReject(e.id)}
                                 disabled={actionLoading === e.id + '_reject'}
-                                className="p-1.5 text-[#FF9800] rounded-lg hover:bg-dark-bg disabled:opacity-50"
+                                className="p-1.5 text-[#FFD700] rounded-lg hover:bg-dark-bg disabled:opacity-50"
                                 title="Deactivate (reversible)"
                               >
                                 {actionLoading === e.id + '_reject'
-                                  ? <div className="w-3.5 h-3.5 border border-[#FF9800]/40 border-t-[#FF9800] rounded-full animate-spin" />
+                                  ? <div className="w-3.5 h-3.5 border border-[#FFD700]/40 border-t-[#FFD700] rounded-full animate-spin" />
                                   : <XCircle size={13}/>}
                               </button>
                             )}
@@ -3324,7 +3324,7 @@ function AdminDashboard() {
                   <div className="flex items-end gap-1.5 h-28">
                     {[40,65,48,85,60,92,75].map((h,i)=>(
                       <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                        <div className="w-full rounded-t-lg" style={{height:`${h}%`,background:'linear-gradient(to top,#8B0000,#E91E63)',opacity:i===5?1:0.5}}/>
+                        <div className="w-full rounded-t-lg" style={{height:`${h}%`,background:'linear-gradient(to top,#8B0000,#FFD700)',opacity:i===5?1:0.5}}/>
                         <span className="text-[8px] text-text-muted">{['M','T','W','T','F','S','S'][i]}</span>
                       </div>
                     ))}
@@ -3430,7 +3430,7 @@ function AdminDashboard() {
                             </div>
                           </td>
                           <td data-label="Email" className="px-4 py-3 text-text-muted">{m.email}</td>
-                          <td data-label="Role" className="px-4 py-3"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${m.role==='admin'?'bg-[#8B0000]/20 text-[#8B0000]':'bg-[#2196F3]/20 text-[#2196F3]'}`}>{m.role}</span></td>
+                          <td data-label="Role" className="px-4 py-3"><span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${m.role==='admin'?'bg-[#8B0000]/20 text-[#8B0000]':'bg-[#FFD700]/10 text-[#FFD700]'}`}>{m.role}</span></td>
                           <td data-label="Status" className="px-4 py-3">
                             <button
                               onClick={async ()=>{
@@ -3663,7 +3663,7 @@ function AdminDashboard() {
               {/* Email / SMTP */}
               <div className="bg-card-bg border border-color rounded-2xl p-5">
                 <div className="flex items-center gap-2 mb-4">
-                  <Bell size={16} className="text-[#FF9800]" />
+                  <Bell size={16} className="text-[#FFD700]" />
                   <h3 className="text-sm font-bold text-text-light">Email / SMTP (Notifications)</h3>
                 </div>
                 <div className="space-y-4">
