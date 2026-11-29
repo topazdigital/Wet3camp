@@ -304,12 +304,12 @@ export default function MyProfile() {
   const editAge = calcAge(editDob)
 
   const stats = [
-    { icon: Eye,           label: 'Profile Views',    value: escortProfile?.views_count ? escortProfile.views_count.toLocaleString() : '—',  change: '',      color: '#2196F3' },
+    { icon: Eye,           label: 'Profile Views',    value: escortProfile?.views_count ? escortProfile.views_count.toLocaleString() : '—',  change: '',      color: '#FFD700' },
     { icon: Calendar,      label: 'Contacts This Mo', value: '—',      change: '',      color: '#8B0000' },
     { icon: DollarSign,    label: 'Rating',           value: escortProfile?.rating ? String(escortProfile.rating) : '—', change: '', color: '#28a745' },
     { icon: Star,          label: 'Reviews',          value: escortProfile?.reviews_count ? String(escortProfile.reviews_count) : '0', change: '', color: '#FFD700' },
-    { icon: Heart,         label: 'Favourites',       value: '—',      change: '',      color: '#E91E63' },
-    { icon: MessageCircle, label: 'Messages',         value: '—',      change: '',      color: '#9C27B0' },
+    { icon: Heart,         label: 'Favourites',       value: '—',      change: '',      color: '#FFD700' },
+    { icon: MessageCircle, label: 'Messages',         value: '—',      change: '',      color: '#8B0000' },
   ]
 
   const statusColor = { confirmed: '#28a745', pending: '#FFD700', completed: '#6B7280', cancelled: '#EF4444' }
@@ -496,7 +496,7 @@ export default function MyProfile() {
                       const pct = Math.max(4, Math.round((v / maxVal) * 100))
                       return (
                         <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                          <div className="w-full rounded-t-lg" style={{height:`${pct}%`,background:'linear-gradient(to top,#8B0000,#E91E63)',opacity:v>0?1:0.2}}/>
+                          <div className="w-full rounded-t-lg" style={{height:`${pct}%`,background:'linear-gradient(to top,#8B0000,#FFD700)',opacity:v>0?1:0.2}}/>
                           <span className="text-[8px] text-text-muted">{['M','T','W','T','F','S','S'][i]}</span>
                         </div>
                       )
@@ -512,21 +512,21 @@ export default function MyProfile() {
                     {user?.role === 'escort' && (
                       <button
                         onClick={() => { window.location.href = '/live?start=1' }}
-                        className="w-full flex items-center gap-3 px-3 py-2.5 bg-gradient-to-r from-[#E91E63]/20 to-[#8B0000]/10 hover:from-[#E91E63]/30 border border-[#E91E63]/30 hover:border-[#E91E63]/50 rounded-xl transition-all text-left"
+                        className="w-full flex items-center gap-3 px-3 py-2.5 bg-gradient-to-r from-[#8B0000]/20 to-[#FFD700]/[0.04] hover:from-[#8B0000]/30 border border-[#8B0000]/30 hover:border-[#FFD700]/50 rounded-xl transition-all text-left"
                       >
-                        <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-[#E91E63]/20 relative">
-                          <Radio size={13} className="text-[#E91E63]" />
-                          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#E91E63] animate-pulse" />
+                        <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-[#8B0000]/20 relative">
+                          <Radio size={13} className="text-[#FFD700]" />
+                          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-[#FFD700] animate-pulse" />
                         </div>
                         <div>
-                          <p className="text-xs font-bold text-[#E91E63]">Go Live Now</p>
+                          <p className="text-xs font-bold text-[#FFD700]">Go Live Now</p>
                           <p className="text-[9px] text-text-muted">Stream to thousands of clients</p>
                         </div>
                       </button>
                     )}
                     {[
                       { icon: Edit3,     label: 'Edit Bio',         tab: 'Edit Profile',     color: '#8B0000' },
-                      { icon: Camera,    label: 'Add Photos',       tab: 'Gallery',          color: '#9C27B0' },
+                      { icon: Camera,    label: 'Add Photos',       tab: 'Gallery',          color: '#FFD700' },
                       { icon: Crown,     label: 'Monthly Tier',     tab: 'Monthly Tier',    color: '#B8860B' },
                       { icon: Crown,     label: 'Get Featured',     tab: 'Get Featured',     color: '#FFD700' },
                       { icon: Instagram, label: 'Import Instagram', tab: 'Instagram Import', color: '#E91E63' },
@@ -563,7 +563,7 @@ export default function MyProfile() {
                   })()}
                 </div>
                 <div className="bg-card-bg border border-color rounded-2xl p-4">
-                  <div className="flex items-center gap-2 mb-2"><Users size={14} className="text-[#2196F3]"/><span className="text-xs font-bold text-text-light">Followers</span></div>
+                  <div className="flex items-center gap-2 mb-2"><Users size={14} className="text-[#FFD700]"/><span className="text-xs font-bold text-text-light">Followers</span></div>
                   <p className="text-2xl font-black text-text-light">{followersData ? Number(followersData.total).toLocaleString() : '—'}</p>
                   {followersData?.thisWeek > 0 && <p className="text-[10px] text-[#28a745] mt-0.5">+{followersData.thisWeek} this week</p>}
                 </div>
@@ -1095,9 +1095,9 @@ export default function MyProfile() {
                 </div>
               </div>
 
-              <div className="p-5 bg-card-bg border border-[#E91E63]/30 rounded-2xl space-y-4">
+              <div className="p-5 bg-card-bg border border-[#FFD700]/20 rounded-2xl space-y-4">
                 <div className="flex items-start gap-3">
-                  <AlertCircle size={18} className="text-[#E91E63] flex-shrink-0 mt-0.5" />
+                  <AlertCircle size={18} className="text-[#FFD700] flex-shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-bold text-text-light mb-1">Instagram API Not Configured</p>
                     <p className="text-xs text-text-muted leading-relaxed">The Instagram Basic Display API requires app registration and approval from Meta. This feature is not yet active on this platform.</p>
@@ -1152,7 +1152,7 @@ export default function MyProfile() {
                       const pct = Math.max(4, Math.round((v / maxVal) * 100))
                       return (
                         <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                          <div className="w-full rounded-t-lg" style={{height:`${pct}%`,background:'linear-gradient(to top,#8B0000,#E91E63)',opacity:v>0?1:0.2}}/>
+                          <div className="w-full rounded-t-lg" style={{height:`${pct}%`,background:'linear-gradient(to top,#8B0000,#FFD700)',opacity:v>0?1:0.2}}/>
                           <span className="text-[8px] text-text-muted">{['M','T','W','T','F','S','S'][i]}</span>
                         </div>
                       )
