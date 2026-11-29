@@ -29,7 +29,7 @@ export default function ContactPage() {
   }
 
   const contacts = [
-    { icon: Mail,           label:'Email Support',  value:'support@wet3camp.com', sub:'Replies within 2 hours', color:'#2196F3' },
+    { icon: Mail,           label:'Email Support',  value:'support@wet3camp.com', sub:'Replies within 2 hours', color:'#FFD700' },
     { icon: Phone,          label:'WhatsApp',        value:'+254 700 000 000',    sub:'Available 8 AM – 10 PM', color:'#25D366' },
     { icon: MessageCircle,  label:'Live Chat',       value:'Available on site',   sub:'Typical wait: 2 minutes', color:'#8B0000' },
   ]
@@ -39,7 +39,7 @@ export default function ContactPage() {
       <Sidebar/>
       <div className="flex-1 w-full overflow-x-hidden lg:pb-0 pb-24 min-w-0">
         <Header/>
-        <div className="w-full relative py-8 px-5 sm:px-12 border-b border-color text-center" style={{background:'linear-gradient(135deg,#8B000015,#2196F315)'}}>
+        <div className="w-full relative py-8 px-5 sm:px-12 border-b border-color text-center" style={{background:'linear-gradient(135deg,#FFD70012,#8B000025)'}}>
           <h1 className="text-3xl font-black text-text-light mb-2">Contact Us</h1>
           <p className="text-sm text-text-muted">Our support team is here for you 24/7. We typically respond within 2 hours.</p>
         </div>
@@ -80,26 +80,26 @@ export default function ContactPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5">Your Name *</label>
-                    <input value={name} onChange={e=>setName(e.target.value)} placeholder="John Kamau" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted focus:outline-none focus:border-[#2196F3] transition-all"/>
+                    <input value={name} onChange={e=>setName(e.target.value)} placeholder="John Kamau" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted focus:outline-none focus:border-[#FFD700] transition-all"/>
                   </div>
                   <div>
                     <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5">Email *</label>
-                    <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted focus:outline-none focus:border-[#2196F3] transition-all"/>
+                    <input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted focus:outline-none focus:border-[#FFD700] transition-all"/>
                   </div>
                 </div>
                 <div>
                   <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5">Topic *</label>
-                  <select value={topic} onChange={e=>setTopic(e.target.value)} className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#2196F3] transition-all appearance-none">
+                  <select value={topic} onChange={e=>setTopic(e.target.value)} className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#FFD700] transition-all appearance-none">
                     <option value="">Select a topic</option>
                     {TOPICS.map(t=><option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5">Message *</label>
-                  <textarea value={message} onChange={e=>setMessage(e.target.value)} rows={6} placeholder="Describe your issue or question in detail…" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted focus:outline-none focus:border-[#2196F3] transition-all resize-none"/>
+                  <textarea value={message} onChange={e=>setMessage(e.target.value)} rows={6} placeholder="Describe your issue or question in detail…" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted focus:outline-none focus:border-[#FFD700] transition-all resize-none"/>
                   <p className="text-[10px] text-text-muted mt-1">{message.length}/1000 characters</p>
                 </div>
-                <button type="submit" disabled={loading} className="w-full py-3.5 bg-gradient-to-r from-[#2196F3] to-[#1976D2] text-white font-bold rounded-xl transition-all shadow-lg shadow-[#2196F3]/20 disabled:opacity-60 flex items-center justify-center gap-2">
+                <button type="submit" disabled={loading} className="w-full py-3.5 bg-gradient-to-r from-[#8B0000] to-[#a00000] text-white font-bold rounded-xl transition-all shadow-lg shadow-[#8B0000]/20 disabled:opacity-60 flex items-center justify-center gap-2">
                   {loading?<div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/>:<Send size={14}/>}
                   {loading?'Sending…':'Send Message'}
                 </button>
@@ -124,7 +124,7 @@ export default function ContactPage() {
             <div className="bg-card-bg border border-color rounded-2xl p-5">
               <h3 className="text-sm font-bold text-text-light mb-3">Response Times</h3>
               <div className="space-y-2">
-                {[['Email Support','≤ 2 hours','#2196F3'],['Live Chat','≤ 2 minutes','#25D366'],['Phone / WhatsApp','Instant','#8B0000']].map(([type,time,c])=>(
+                {[['Email Support','≤ 2 hours','#FFD700'],['Live Chat','≤ 2 minutes','#FFD700'],['Phone / WhatsApp','Instant','#8B0000']].map(([type,time,c])=>(
                   <div key={type} className="flex items-center justify-between py-2 border-b border-color/40 last:border-0">
                     <span className="text-xs text-text-muted">{type}</span>
                     <span className="text-xs font-bold" style={{color:c}}>{time}</span>
