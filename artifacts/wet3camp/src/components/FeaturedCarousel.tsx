@@ -93,7 +93,7 @@ export default function FeaturedCarousel() {
           return
         }
 
-        const discoveryResponse = await api.escorts.list({ limit: 200, sort: 'newest' })
+        const discoveryResponse = await api.escorts.list({ unclaimedOnly: true, limit: 200, sort: 'newest' })
         if (cancelled) return
 
         const rotatingProfiles = getDiscoveryProfiles(discoveryResponse.data ?? [])
