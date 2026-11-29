@@ -196,7 +196,7 @@ export default function AdminSupportInbox({ adminFetch }: Props) {
           </div>
           {listError && (
             <div className="m-3 rounded-xl border border-[#EF4444]/35 bg-[#8B0000]/15 p-3" role="alert" data-testid="support-list-error">
-              <p className="text-xs text-[#ffb4b4]">{listError}</p>
+              <p className="text-xs text-[#EF4444]">{listError}</p>
               <button type="button" onClick={() => { void refreshList() }} data-testid="button-retry-support-list" className="mt-2 rounded-md px-2 py-1 text-xs font-semibold text-[#FFD700] underline underline-offset-2 hover:bg-[#8B0000]/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#FFD700]">Try again</button>
             </div>
           )}
@@ -249,7 +249,7 @@ export default function AdminSupportInbox({ adminFetch }: Props) {
             </div>
           ) : threadError && !thread ? (
             <div className="m-auto max-w-sm p-6 text-center" role="alert" data-testid="support-thread-error">
-              <p className="text-sm font-semibold text-[#ffb4b4]">Could not open conversation</p>
+              <p className="text-sm font-semibold text-[#EF4444]">Could not open conversation</p>
               <p className="mt-2 text-xs leading-relaxed text-[#999]">{threadError}</p>
               <button type="button" onClick={() => { if (selectedId) void refreshThread(selectedId) }} data-testid="button-retry-support-thread" className={`mt-4 rounded-lg px-3 py-2 text-xs font-semibold ${ADMIN_SECONDARY_BUTTON}`}>Try again</button>
             </div>
@@ -272,7 +272,7 @@ export default function AdminSupportInbox({ adminFetch }: Props) {
               </header>
 
               {feedback && <p className="mx-4 mt-3 rounded-lg border border-[#10B981]/30 bg-[#10B981]/[.10] px-3 py-2 text-xs text-[#86efac]" role="status" data-testid="support-action-feedback">{feedback}</p>}
-              {(threadError || listError) && <p className="mx-4 mt-3 rounded-lg border border-[#EF4444]/30 bg-[#8B0000]/15 px-3 py-2 text-xs text-[#ffb4b4]" role="alert" data-testid="support-thread-error">{threadError || listError}</p>}
+              {(threadError || listError) && <p className="mx-4 mt-3 rounded-lg border border-[#EF4444]/30 bg-[#8B0000]/15 px-3 py-2 text-xs text-[#EF4444]" role="alert" data-testid="support-thread-error">{threadError || listError}</p>}
 
               <div className="flex-1 space-y-3 overflow-y-auto px-3 py-3 sm:space-y-4 sm:px-5 sm:py-4" aria-live="polite" data-testid="admin-support-message-list">
                 {thread.messages.length === 0 ? (
