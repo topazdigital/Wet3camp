@@ -113,13 +113,13 @@ export default function EscortAnalyticsPanel() {
           <div className="grid gap-4 md:grid-cols-2"><div className="h-44 animate-pulse rounded-2xl border border-color bg-card-bg" /><div className="h-44 animate-pulse rounded-2xl border border-color bg-card-bg" /></div>
         </div>
       ) : isError || !data ? (
-        <div className="rounded-2xl border border-[#D98272]/30 bg-[#321719]/50 p-5 sm:p-7" data-testid="status-analytics-error">
+        <div className="rounded-2xl border border-[#EF4444]/30 bg-[#321719]/50 p-5 sm:p-7" data-testid="status-analytics-error">
           <div className="flex items-start gap-3">
-            <AlertCircle size={19} className="mt-0.5 shrink-0 text-[#D98272]" />
+            <AlertCircle size={19} className="mt-0.5 shrink-0 text-[#EF4444]" />
             <div className="flex-1">
               <h3 className="text-sm font-bold text-text-light">Analytics could not be loaded</h3>
               <p className="mt-1 text-xs leading-relaxed text-text-muted">Your profile is unchanged. Check your connection and try again.</p>
-              <button type="button" onClick={() => refetch()} disabled={isFetching} data-testid="button-analytics-retry" className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#D98272]/40 px-3 py-2 text-xs font-semibold text-text-light hover:bg-[#D98272]/10 disabled:opacity-60">
+              <button type="button" onClick={() => refetch()} disabled={isFetching} data-testid="button-analytics-retry" className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#EF4444]/40 px-3 py-2 text-xs font-semibold text-text-light hover:bg-[#EF4444]/10 disabled:opacity-60">
                 <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Try again
               </button>
             </div>
@@ -140,7 +140,7 @@ export default function EscortAnalyticsPanel() {
             <Metric label="Profile views" value={data.totals.views} icon={Eye} accent="#D4A72C" testId="metric-analytics-views" />
             <Metric label="WhatsApp taps" value={data.totals.whatsappClicks} icon={MessageCircle} accent="#78B88A" testId="metric-analytics-whatsapp" />
             <Metric label="Telegram taps" value={data.totals.telegramClicks} icon={Send} accent="#7BB8D4" testId="metric-analytics-telegram" />
-            <Metric label="Call taps" value={data.totals.callClicks} icon={Phone} accent="#D98272" testId="metric-analytics-calls" />
+            <Metric label="Call taps" value={data.totals.callClicks} icon={Phone} accent="#FFD700" testId="metric-analytics-calls" />
             <Metric label="SMS taps" value={data.totals.smsClicks} icon={Smartphone} accent="#C49AD1" testId="metric-analytics-sms" />
           </section>
 
