@@ -11,7 +11,7 @@ const tierStyle: Record<string, { bg: string; label: string }> = {
   elite:   { bg: '#8B0000', label: 'ELITE' },
   vip:     { bg: '#B8860B', label: 'VIP' },
   premium: { bg: '#FFD700', label: 'PREMIUM' },
-  free:    { bg: '#28a745', label: 'FREE' },
+  free:    { bg: '#6c757d', label: 'FREE' },
 }
 
 export default function VideosPage() {
@@ -41,9 +41,9 @@ export default function VideosPage() {
       <Sidebar />
       <div className="flex-1 w-full overflow-x-hidden lg:pb-0 pb-24 min-w-0">
         <Header />
-        <div className="w-full relative h-40 border-b border-color overflow-hidden flex items-end" style={{ background: 'linear-gradient(135deg,#E91E6320,#8B000020)' }}>
+        <div className="w-full relative h-40 border-b border-color overflow-hidden flex items-end" style={{ background: 'linear-gradient(135deg,#FFD70018,#8B000030)' }}>
           <div className="relative px-5 sm:px-8 pb-5 w-full">
-            <div className="flex items-center gap-2 mb-2"><Play size={13} className="text-[#E91E63]" /><span className="text-xs text-[#E91E63] font-bold uppercase tracking-widest">Exclusive Videos</span></div>
+            <div className="flex items-center gap-2 mb-2"><Play size={13} className="text-[#FFD700]" /><span className="text-xs text-[#FFD700] font-bold uppercase tracking-widest">Exclusive Videos</span></div>
             <h1 className="text-3xl font-black text-text-light">Escort Videos</h1>
             <p className="text-sm text-text-muted mt-1">Exclusive content from our verified escort community.</p>
           </div>
@@ -62,7 +62,7 @@ export default function VideosPage() {
 
         <div className="px-4 sm:px-6 py-3 border-b border-color">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
-            {CATS.map(c => <button key={c} onClick={() => setCat(c)} className={`px-4 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${cat === c ? 'bg-[#E91E63] text-white' : 'bg-card-bg border border-color text-text-muted hover:border-text-muted'}`}>{c}</button>)}
+            {CATS.map(c => <button key={c} onClick={() => setCat(c)} className={`px-4 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${cat === c ? 'bg-[#8B0000] text-white' : 'bg-card-bg border border-color text-text-muted hover:border-text-muted'}`}>{c}</button>)}
           </div>
         </div>
 
@@ -85,12 +85,12 @@ export default function VideosPage() {
           {/* Empty */}
           {!loading && videos.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <Video size={48} className="text-[#E91E63]/30 mb-4" />
+              <Video size={48} className="text-[#FFD700]/40 mb-4" />
               <h2 className="text-lg font-bold text-text-light mb-2">No Videos Yet</h2>
               <p className="text-sm text-text-muted max-w-xs mb-5">
                 Escorts will upload exclusive video content as they join the platform. Check back soon!
               </p>
-              <Link href="/register?role=escort" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E91E63] text-white text-sm font-bold rounded-xl hover:bg-[#c2185b] transition-all">
+              <Link href="/register?role=escort" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#8B0000] text-white text-sm font-bold rounded-xl hover:bg-[#a00000] transition-all">
                 <Zap size={14} /> Upload Your Videos
               </Link>
             </div>
@@ -102,16 +102,16 @@ export default function VideosPage() {
               {videos.map(v => {
                 const ts = tierStyle[v.tier] ?? tierStyle.free
                 return (
-                  <div key={v.id} className="bg-card-bg border border-color rounded-2xl overflow-hidden hover:border-[#E91E63]/40 transition-all group cursor-pointer">
+                  <div key={v.id} className="bg-card-bg border border-color rounded-2xl overflow-hidden hover:border-[#FFD700]/40 transition-all group cursor-pointer">
                     <div className="relative aspect-video overflow-hidden">
                       {v.thumbnail
                         ? <img src={v.thumbnail} alt={v.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                        : <div className="w-full h-full bg-gradient-to-br from-[#1a0000] to-[#2a1a1a] flex items-center justify-center"><Play size={24} className="text-[#E91E63]/40" /></div>
+                        : <div className="w-full h-full bg-gradient-to-br from-[#1a0000] to-[#2a1a1a] flex items-center justify-center"><Play size={24} className="text-[#FFD700]/50" /></div>
                       }
                       <div className="absolute inset-0 bg-black/40 group-hover:bg-black/60 transition-colors flex items-center justify-center">
                         {v.is_locked && !isLoggedIn
                           ? <div className="w-10 h-10 rounded-full bg-black/60 flex items-center justify-center border border-white/20"><Lock size={16} className="text-white" /></div>
-                          : <div className="w-10 h-10 rounded-full bg-[#E91E63]/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><Play size={16} className="text-white" /></div>
+                          : <div className="w-10 h-10 rounded-full bg-[#8B0000]/90 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"><Play size={16} className="text-white" /></div>
                         }
                       </div>
                       <div className="absolute top-2 left-2 px-2 py-0.5 rounded-md text-[9px] font-bold text-white" style={{ backgroundColor: ts.bg }}>{ts.label}</div>
