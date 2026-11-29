@@ -239,7 +239,7 @@ export default function SupportChatWidget() {
               </div>
               {canReply ? (
                 <form onSubmit={submit} className="border-t border-[#333] bg-[#1a1a1a] p-3 sm:p-3.5">
-                  {error && <p role="alert" className="mb-2 rounded-lg border border-[#EF4444]/30 bg-[#8B0000]/20 px-3 py-2 text-xs text-[#ffb4b4]" data-testid="support-error">{error}</p>}
+                  {error && <p role="alert" className="mb-2 rounded-lg border border-[#EF4444]/30 bg-[#8B0000]/20 px-3 py-2 text-xs text-[#EF4444]" data-testid="support-error">{error}</p>}
                   <label className="sr-only" htmlFor="support-reply">Write a message</label>
                   <div className="flex items-end gap-2 rounded-xl border border-[#333] bg-[#0a0a0a] p-2 focus-within:border-[#FFD700]/60">
                     <textarea id="support-reply" value={message} onChange={event => setMessage(event.target.value)} maxLength={3000} rows={2} placeholder="Write your message…" data-testid="input-support-reply" className="max-h-24 min-h-9 flex-1 resize-y bg-transparent px-1 py-1.5 text-xs leading-relaxed text-[#e0e0e0] outline-none placeholder:text-[#999] sm:min-h-10 sm:text-sm" />
@@ -280,7 +280,7 @@ export default function SupportChatWidget() {
               <label className="mb-3 flex-1 text-[10px] font-medium text-[#e0e0e0] sm:text-[11px]">Your message
                 <textarea required value={message} onChange={event => setMessage(event.target.value)} maxLength={3000} rows={4} data-testid="input-support-first-message" className="mt-1 min-h-24 w-full resize-y rounded-lg border border-[#333] bg-[#0a0a0a] px-3 py-2 text-sm leading-relaxed text-white outline-none focus:border-[#FFD700]/70 sm:mt-1.5 sm:min-h-28 sm:py-2.5" placeholder="Share a few details so we can help…" />
               </label>
-              {error && <p role="alert" className="mb-3 rounded-lg border border-[#EF4444]/30 bg-[#8B0000]/20 px-3 py-2 text-xs text-[#ffb4b4]" data-testid="support-error">{error}</p>}
+              {error && <p role="alert" className="mb-3 rounded-lg border border-[#EF4444]/30 bg-[#8B0000]/20 px-3 py-2 text-xs text-[#EF4444]" data-testid="support-error">{error}</p>}
               <button type="submit" disabled={!message.trim() || (!isLoggedIn && (!name.trim() || !email.trim())) || sending || !isAuthReady} data-testid="button-start-support" className={`flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold ${SUPPORT_PRIMARY_BUTTON}`}>
                 {sending ? <LoaderCircle size={16} className="animate-spin" /> : <Send size={15} />}
                 {sending ? 'Sending…' : 'Send to support'}
