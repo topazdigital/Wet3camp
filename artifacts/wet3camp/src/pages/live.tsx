@@ -154,7 +154,7 @@ export default function LivePage() {
           <div className="px-3 sm:px-5 py-4 bg-gradient-to-r from-[#1a0000] via-[#8B0000]/20 to-[#1a0000] border-b border-[#8B0000]/30">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div className="flex items-center gap-3">
-                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${streams.length ? 'bg-[#E91E63]' : 'bg-card-bg border border-color'}`}>
+                <div className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full ${streams.length ? 'bg-[#8B0000]' : 'bg-card-bg border border-color'}`}>
                   {streams.length > 0 && <div className="w-2 h-2 rounded-full bg-white animate-pulse" />}
                   <span className={`text-xs font-bold ${streams.length ? 'text-white' : 'text-text-muted'}`}>{streams.length ? 'LIVE NOW' : 'LIVE DIRECTORY'}</span>
                 </div>
@@ -181,7 +181,7 @@ export default function LivePage() {
                 {isEscort && (
                   <button
                     onClick={() => setIsGoingLive(true)}
-                    className="flex items-center gap-1.5 px-4 py-1.5 bg-[#E91E63] hover:bg-[#c2185b] text-white rounded-full text-xs font-bold transition-colors"
+                    className="flex items-center gap-1.5 px-4 py-1.5 bg-[#8B0000] hover:bg-[#a00000] text-white rounded-full text-xs font-bold transition-colors"
                   >
                     <Radio size={12} /> Go Live
                   </button>
@@ -195,8 +195,8 @@ export default function LivePage() {
             <div className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
               <div className="bg-card-bg border border-[#8B0000]/40 rounded-2xl p-6 w-full max-w-sm max-h-[90vh] overflow-y-auto">
                 <div className="flex items-center gap-2 mb-4">
-                  <div className="w-8 h-8 rounded-full bg-[#E91E63]/20 flex items-center justify-center">
-                    <Radio size={16} className="text-[#E91E63]" />
+                  <div className="w-8 h-8 rounded-full bg-[#FFD700]/10 flex items-center justify-center">
+                    <Radio size={16} className="text-[#FFD700]" />
                   </div>
                   <h3 className="text-base font-bold text-text-light">Go Live</h3>
                 </div>
@@ -211,7 +211,7 @@ export default function LivePage() {
                     type="button"
                     onClick={prepareCamera}
                     disabled={cameraPending}
-                    className="w-full py-2.5 mb-3 bg-dark-bg border border-color rounded-xl text-sm font-semibold text-text-light hover:border-[#E91E63]/50"
+                    className="w-full py-2.5 mb-3 bg-dark-bg border border-color rounded-xl text-sm font-semibold text-text-light hover:border-[#FFD700]/50"
                   >
                     {cameraPending ? 'Requesting camera & microphone…' : 'Enable camera & microphone'}
                   </button>
@@ -236,7 +236,7 @@ export default function LivePage() {
                   <button
                     onClick={startGoLive}
                     disabled={startingLive || !previewStream}
-                    className="flex-1 py-2.5 bg-[#E91E63] hover:bg-[#c2185b] disabled:opacity-60 rounded-xl text-sm font-bold text-white transition-colors flex items-center justify-center gap-1.5"
+                    className="flex-1 py-2.5 bg-[#8B0000] hover:bg-[#a00000] disabled:opacity-60 rounded-xl text-sm font-bold text-white transition-colors flex items-center justify-center gap-1.5"
                   >
                      {startingLive ? (
                       <><div className="w-3.5 h-3.5 rounded-full border-2 border-white/30 border-t-white animate-spin" /> Starting…</>
@@ -280,14 +280,14 @@ export default function LivePage() {
                 const elapsed = stream.startedAt ? Math.floor((Date.now() - stream.startedAt) / 60000) : 0
                 return (
                   <Link key={stream.id} href={`/live/${stream.escortId || stream.id}`} className="group cursor-pointer block">
-                    <div className="relative rounded-xl overflow-hidden aspect-[3/4] mb-2 border border-color group-hover:border-[#E91E63]/60 transition-all">
+                    <div className="relative rounded-xl overflow-hidden aspect-[3/4] mb-2 border border-color group-hover:border-[#FFD700]/60 transition-all">
                       {stream.image
                         ? <img src={stream.image} alt={stream.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-400" loading="lazy" />
                         : <div className="w-full h-full bg-gradient-to-br from-[#1a0000] to-[#2a1a1a] flex items-center justify-center text-5xl font-black text-[#8B0000]/30">{(stream.name || '?')[0]}</div>
                       }
                       <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
 
-                      <div className="absolute top-2 left-2 flex items-center gap-1 bg-[#E91E63] px-2 py-0.5 rounded-full">
+                      <div className="absolute top-2 left-2 flex items-center gap-1 bg-[#8B0000] px-2 py-0.5 rounded-full">
                         <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
                         <span className="text-[9px] font-bold text-white">LIVE</span>
                       </div>
@@ -318,7 +318,7 @@ export default function LivePage() {
                       <div className="absolute bottom-0 left-0 right-0 p-2.5">
                         <p className="text-white font-bold text-sm leading-tight mb-0.5">{stream.name}</p>
                         <p className="text-white/70 text-[10px] mb-1.5">{stream.area ?? stream.city}</p>
-                        <div className="w-full py-1.5 bg-[#E91E63] text-white text-[10px] font-bold rounded-lg flex items-center justify-center gap-1">
+                        <div className="w-full py-1.5 bg-[#8B0000] text-white text-[10px] font-bold rounded-lg flex items-center justify-center gap-1">
                           <Radio size={10} /> Watch Live
                         </div>
                       </div>
@@ -348,7 +348,7 @@ export default function LivePage() {
                    <p className="text-xs text-text-muted mb-3">Start a live video and your followers will be notified.</p>
                   <button
                     onClick={() => setIsGoingLive(true)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E91E63] text-white text-sm font-bold rounded-xl hover:bg-[#c2185b] transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#8B0000] text-white text-sm font-bold rounded-xl hover:bg-[#a00000] transition-colors"
                   >
                     <Radio size={14} /> Start Your Live Stream
                   </button>
@@ -365,7 +365,7 @@ export default function LivePage() {
                 /* Not logged in */
                 <div>
                   <p className="text-xs text-text-muted mb-3">Are you an escort? Go live so your followers can discover you in real time.</p>
-                  <Link href="/register?role=escort" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#E91E63] text-white text-sm font-bold rounded-xl hover:bg-[#c2185b] transition-colors">
+                  <Link href="/register?role=escort" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#8B0000] text-white text-sm font-bold rounded-xl hover:bg-[#a00000] transition-colors">
                     <Radio size={14} /> Join &amp; Go Live
                   </Link>
                 </div>
