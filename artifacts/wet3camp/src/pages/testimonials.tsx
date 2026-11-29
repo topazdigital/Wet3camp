@@ -175,7 +175,7 @@ export default function TestimonialsPage() {
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <p className="font-bold text-text-light text-sm">{t.name}</p>
                         {t.verified && <CheckCircle2 size={12} className="text-[#28a745]" fill="#28a745" />}
-                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${t.role === 'Client' ? 'bg-[#2196F3]/20 text-[#2196F3]' : 'bg-[#8B0000]/20 text-[#8B0000]'}`}>{t.role}</span>
+                        <span className={`px-2 py-0.5 rounded-full text-[9px] font-bold ${t.role === 'Client' ? 'bg-[#FFD700]/10 text-[#FFD700]' : 'bg-[#8B0000]/20 text-[#8B0000]'}`}>{t.role}</span>
                       </div>
                       <div className="flex items-center gap-1.5 mt-0.5">
                         {t.city && <><MapPin size={9} className="text-text-muted" /><span className="text-[10px] text-text-muted">{t.city}</span></>}
