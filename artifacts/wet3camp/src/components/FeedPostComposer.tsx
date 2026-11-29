@@ -134,7 +134,7 @@ export default function FeedPostComposer({ onPublished }: { onPublished: (post: 
         </div>
       )}
 
-      {message && <p role="alert" className="mt-2 text-xs text-[#ff9d9d]">{message}</p>}
+      {message && <p role="alert" className="mt-2 text-xs text-[#EF4444]">{message}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <input ref={photoInputRef} type="file" accept={IMAGE_TYPES.join(',')} multiple className="sr-only" onChange={choosePhotos} aria-label="Choose photos" />
         <input ref={videoInputRef} type="file" accept={VIDEO_TYPES.join(',')} className="sr-only" onChange={chooseVideo} aria-label="Choose a video" />
