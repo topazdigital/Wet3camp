@@ -79,7 +79,7 @@ function MessageCard({ message, own, onRemove, removing, canMessage, onContact, 
                 onClick={() => onRemove(message.id)}
                 disabled={removing}
                 aria-label={`Delete your message from ${relativeTime(message.createdAt)}`}
-                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-[10px] font-medium text-[#a0a0a0] transition-colors hover:bg-[#8B0000]/20 hover:text-[#ffb3b3] disabled:cursor-wait disabled:opacity-50"
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-lg px-2 text-[10px] font-medium text-[#a0a0a0] transition-colors hover:bg-[#8B0000]/20 hover:text-[#FFD700] disabled:cursor-wait disabled:opacity-50"
               >
                 <Trash2 size={12} /> {removing ? 'Removing…' : 'Delete'}
               </button>
@@ -451,13 +451,13 @@ export default function LoungePage() {
             </div>
 
             {messageError && !messageLoading && messages.length > 0 && (
-              <div data-testid="status-poll-error" className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-[#8B0000]/50 bg-[#8B0000]/10 px-3 py-2.5 text-[11px] text-[#ffb3b3]">
+              <div data-testid="status-poll-error" className="mb-3 flex items-center justify-between gap-3 rounded-xl border border-[#8B0000]/50 bg-[#8B0000]/10 px-3 py-2.5 text-[11px] text-[#EF4444]">
                 <span className="inline-flex items-center gap-2"><AlertCircle size={13} /> {messageError}</span>
                 <button data-testid="button-retry-poll" onClick={retry} className="shrink-0 font-semibold underline underline-offset-2">Retry</button>
               </div>
             )}
-            {deleteError && <p data-testid="status-delete-error" role="alert" className="mb-3 rounded-xl border border-[#8B0000]/50 bg-[#8B0000]/10 px-3 py-2 text-xs text-[#ffb3b3]">{deleteError}</p>}
-            {contactError && <p data-testid="status-contact-error" role="alert" className="mb-3 rounded-xl border border-[#8B0000]/50 bg-[#8B0000]/10 px-3 py-2 text-xs text-[#ffb3b3]">{contactError}</p>}
+            {deleteError && <p data-testid="status-delete-error" role="alert" className="mb-3 rounded-xl border border-[#8B0000]/50 bg-[#8B0000]/10 px-3 py-2 text-xs text-[#EF4444]">{deleteError}</p>}
+            {contactError && <p data-testid="status-contact-error" role="alert" className="mb-3 rounded-xl border border-[#8B0000]/50 bg-[#8B0000]/10 px-3 py-2 text-xs text-[#EF4444]">{contactError}</p>}
 
             {messageLoading ? (
               <div data-testid="status-messages-loading" className="space-y-3" aria-label="Loading Lounge messages">
