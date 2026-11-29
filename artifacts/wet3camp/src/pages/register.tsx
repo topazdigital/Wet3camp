@@ -687,13 +687,13 @@ export default function RegisterPage() {
           <div>
             <h1 className="text-2xl font-black text-text-light mb-1">Join Wet3 Camp</h1>
             <p className="text-sm text-text-muted mb-6">Choose how you'd like to use the platform</p>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {[
                 { r:'client', icon:'👤', title:"I'm a Client", desc:'Browse and connect with escorts', perks:['Access all profiles','Private messaging','Discreet billing','Rate escorts'], color:'#FFD700' },
                 { r:'escort', icon:'⭐', title:"I'm an Escort", desc:'Create and manage your profile', perks:['Free Standard profile','Set your own rates and services','Keep your details up to date','Optional paid visibility upgrades'], color:'#8B0000' },
               ].map(({ r, icon, title, desc, perks, color }) => (
-                <button key={r} onClick={() => setRole(r as 'client'|'escort')} className={`p-5 rounded-2xl border-2 text-left transition-all ${role === r ? 'border-[#8B0000] bg-[#8B0000]/10' : 'border-color bg-card-bg hover:border-[#8B0000]/40'}`}>
-                  <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl mb-3" style={{ backgroundColor: color + '20' }}>{icon}</div>
+                <button key={r} onClick={() => setRole(r as 'client'|'escort')} className={`p-4 min-[390px]:p-5 rounded-2xl border-2 text-left transition-all ${role === r ? 'border-[#8B0000] bg-[#8B0000]/10' : 'border-color bg-card-bg hover:border-[#8B0000]/40'}`}>
+                  <div className="w-10 h-10 min-[390px]:w-12 min-[390px]:h-12 rounded-2xl flex items-center justify-center text-xl min-[390px]:text-2xl mb-2 min-[390px]:mb-3" style={{ backgroundColor: color + '20' }}>{icon}</div>
                   <p className="font-bold text-text-light text-sm mb-1">{title}</p>
                   <p className="text-[11px] text-text-muted mb-3">{desc}</p>
                   <div className="space-y-1">
@@ -778,7 +778,7 @@ export default function RegisterPage() {
             <h2 className="text-xl font-black text-text-light mb-1">Your Details</h2>
             <p className="text-sm text-text-muted mb-5">Basic information about you</p>
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
                 <div>
                   <label className={labelCls}>Full Name *</label>
                   <div className="relative"><User size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" /><input value={name} onChange={e=>setName(e.target.value)} placeholder="Jane Doe" className={inputCls} style={{paddingLeft:'2.25rem'}}/></div>
@@ -830,7 +830,7 @@ export default function RegisterPage() {
                     {geoLoading ? 'Detecting…' : 'Detect my location'}
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[390px]:grid-cols-2">
                   <div className="relative">
                     <MapPin size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none z-10" />
                     <input
@@ -885,7 +885,7 @@ export default function RegisterPage() {
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
                 <div>
                   <label className={labelCls}>Password *</label>
                   <div className="relative">
@@ -982,7 +982,7 @@ export default function RegisterPage() {
                     {geoLoading ? 'Detecting…' : 'Detect my location'}
                   </button>
                 </div>
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-1 gap-2 min-[390px]:grid-cols-2">
                   <div className="relative">
                     <MapPin size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none z-10" />
                     <input
@@ -1050,7 +1050,7 @@ export default function RegisterPage() {
               </div>
             )}
             <div className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
                 <div>
                   <label className={labelCls}>Gender *</label>
                   <select value={gender} onChange={e=>setGender(e.target.value)} className={selectCls}>
@@ -1120,7 +1120,7 @@ export default function RegisterPage() {
                 <textarea value={bio} onChange={e=>setBio(e.target.value)} rows={4} placeholder="Describe yourself, your personality, and what makes your service special…" className={inputCls + " resize-none"} />
                 <p className={`text-[10px] mt-1 ${bio.length>=50?'text-[#28a745]':'text-text-muted'}`}>{bio.length}/50 minimum</p>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[390px]:grid-cols-2">
                 <div>
                   <label className={labelCls}>WhatsApp Number <span className="text-[9px] text-text-muted">(optional)</span></label>
                   <div className="relative">
@@ -1135,7 +1135,7 @@ export default function RegisterPage() {
                     <input value={telegram} onChange={e=>setTelegram(e.target.value.replace(/^@+/,''))} placeholder="your_handle" className={inputCls} style={{paddingLeft:'2.25rem'}}/>
                   </div>
                 </div>
-                <label className="col-span-2 flex cursor-pointer items-start gap-3 rounded-xl border border-color bg-dark-bg/60 p-3">
+                <label className="col-span-full flex cursor-pointer items-start gap-3 rounded-xl border border-color bg-dark-bg/60 p-3">
                   <input
                     type="checkbox"
                     checked={telegramPromoOptIn}
