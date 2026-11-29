@@ -237,7 +237,7 @@ export default function InfiniteEscortGrid({
                       onClick={e => toggleLike(e, escort.id)}
                       className="absolute top-1.5 right-1.5 w-6 h-6 flex items-center justify-center bg-black/50 hover:bg-black/70 rounded-full transition-all"
                     >
-                      <Heart size={11} className={isFavorite(escort.id) ? 'text-[#E91E63] fill-[#E91E63]' : 'text-white'} />
+                      <Heart size={11} className={isFavorite(escort.id) ? 'text-[#FFD700] fill-[#FFD700]' : 'text-white'} />
                     </button>
                   )}
 
