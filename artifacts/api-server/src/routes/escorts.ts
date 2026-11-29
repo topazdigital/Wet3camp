@@ -98,7 +98,7 @@ router.get('/escorts', async (req, res) => {
     const {
       city, area, tier, available, featured, paidFeaturedOnly, online,
       limit = '100', offset = '0', sort = 'featured',
-      q, service, gender, exactLocation, claimedOnly,
+      q, service, gender, exactLocation, claimedOnly, unclaimedOnly,
     } = req.query as Record<string, string>
 
     const lim = Math.min(parseInt(limit, 10) || 100, 200)
@@ -142,6 +142,7 @@ router.get('/escorts', async (req, res) => {
       }
     }
     if (claimedOnly === '1') conditions.push('e.user_id IS NOT NULL')
+    if (unclaimedOnly === '1') conditions.push('e.user_id IS NULL')
     if (tier)      { conditions.push('LOWER(e.tier) = LOWER(?)'); params.push(tier) }
     if (available) { conditions.push('e.available = 1') }
     if (paidFeaturedOnly === '1') {
