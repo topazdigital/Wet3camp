@@ -4,7 +4,7 @@ import { useAuth } from '@/lib/auth-context'
 import { getSlug } from '@/data/escorts'
 import {
   Eye, Radio, X, Send, Heart, Flame, Crown, Star, Gift, Lock, Unlock,
-  Share2, UserPlus, Pin, Users, Zap, Check,
+  Share2, UserPlus, Pin, Users, Zap, Check, MessageCircle,
   Mic, MicOff, Video, VideoOff, Camera, CameraOff, Volume2, VolumeX,
 } from 'lucide-react'
 import { useSEO } from '@/lib/useSEO'
@@ -58,6 +58,7 @@ export default function LiveStreamPage() {
   const [chatInput, setChatInput] = useState('')
   const [sending, setSending] = useState(false)
   const [showGifts, setShowGifts] = useState(false)
+  const [mobileChatOpen, setMobileChatOpen] = useState(false)
   const [floatEmojis, setFloatEmojis] = useState<FloatEmoji[]>([])
   const [pinnedMsg, setPinnedMsg] = useState<ChatMsg | null>(null)
   const [copied, setCopied] = useState(false)
@@ -93,6 +94,15 @@ export default function LiveStreamPage() {
   const isBroadcaster = wantsBroadcaster && session?.isBroadcaster === true
 
   useSEO({ title: session ? `${session.name} Live — Wet3Camp` : 'Live Stream', noIndex: true })
+
+  useEffect(() => {
+    if (!mobileChatOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileChatOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [mobileChatOpen])
 
   // Load session info
   useEffect(() => {
@@ -527,12 +537,15 @@ export default function LiveStreamPage() {
   )
 
   return (
-    <div className="flex h-screen bg-[#050000] overflow-hidden">
+    <div className="flex h-[100dvh] bg-[#050000] overflow-hidden">
       {/* ── Video pane ── */}
       <div className="flex-1 flex flex-col relative min-w-0">
         {/* Top bar */}
-        <div className="flex items-center justify-between px-3 py-2 bg-black/60 backdrop-blur-sm z-10 flex-shrink-0">
-          <div className="flex items-center gap-2">
+        <div
+          className="z-10 flex shrink-0 items-center justify-between gap-2 bg-black/60 px-3 py-2 backdrop-blur-sm"
+          style={{ paddingTop: 'calc(0.5rem + var(--app-safe-area-top, 0px))' }}
+        >
+          <div className="flex min-w-0 items-center gap-2">
             <Link href="/live" className="text-white/70 hover:text-white transition-colors">
               <X size={18} />
             </Link>
@@ -543,32 +556,47 @@ export default function LiveStreamPage() {
               </span>
             </div>
             {session?.image && (
-              <img src={session.image} alt={session.name} className="w-7 h-7 rounded-full object-cover border border-[#FFD700]/50" />
+              <img src={session.image} alt={session.name} className="hidden h-7 w-7 shrink-0 rounded-full border border-[#FFD700]/50 object-cover sm:block" />
             )}
-            <div>
-              <p className="text-xs font-bold text-white leading-none">{session?.name}</p>
-              <p className="text-[10px] text-white/60">{session?.title}</p>
+            <div className="min-w-0 max-w-[24vw] sm:max-w-none">
+              <p className="truncate text-xs font-bold leading-none text-white">{session?.name}</p>
+              <p className="truncate text-[10px] text-white/60">{session?.title}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1 bg-black/40 px-2 py-1 rounded-full">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+            <div className="hidden items-center gap-1 rounded-full bg-black/40 px-2 py-1 min-[420px]:flex">
               <Eye size={10} className="text-white/70" />
               <span className="text-[10px] text-white font-medium">{viewerCount.toLocaleString()}</span>
             </div>
-            <button onClick={shareLink} className="flex items-center gap-1 bg-white/10 hover:bg-white/20 px-2 py-1 rounded-full transition-colors">
+            <button
+              onClick={shareLink}
+              aria-label={copied ? 'Live stream link copied' : 'Share live stream'}
+              className="flex h-8 items-center gap-1 rounded-full bg-white/10 px-2 py-1 transition-colors hover:bg-white/20"
+            >
               {copied ? <Check size={12} className="text-[#28a745]" /> : <Share2 size={12} className="text-white" />}
-              <span className="text-[10px] text-white">{copied ? 'Copied!' : 'Share'}</span>
+              <span className="hidden text-[10px] text-white sm:inline">{copied ? 'Copied!' : 'Share'}</span>
             </button>
             {!isBroadcaster && (
               <button
                 onClick={() => setSoundEnabled(value => !value)}
                 title={soundEnabled ? 'Mute live audio' : 'Turn on live audio'}
                 aria-label={soundEnabled ? 'Mute live audio' : 'Turn on live audio'}
-                className="flex items-center justify-center w-7 h-7 bg-white/10 hover:bg-white/20 rounded-full text-white"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20"
               >
                 {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => setMobileChatOpen(open => !open)}
+              aria-label={mobileChatOpen ? 'Close live chat' : 'Open live chat'}
+              aria-controls="live-stream-chat"
+              aria-expanded={mobileChatOpen}
+              data-testid="button-toggle-live-chat"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#8B0000] text-white transition-colors hover:bg-[#a00000] lg:hidden"
+            >
+              <MessageCircle size={14} />
+            </button>
             {isBroadcaster && (
               <button onClick={endStream} className="flex items-center gap-1 bg-[#8B0000] hover:bg-[#a00000] px-3 py-1 rounded-full transition-colors">
                 <span className="text-[10px] font-bold text-white">End Live</span>
@@ -697,7 +725,10 @@ export default function LiveStreamPage() {
         {/* ── Controls bar ── */}
         {isBroadcaster ? (
           /* Broadcaster controls */
-          <div className="flex items-center gap-3 px-4 py-3 bg-black/60 backdrop-blur-sm flex-shrink-0">
+          <div
+            className="flex shrink-0 flex-wrap items-center gap-2 bg-black/60 px-3 py-3 backdrop-blur-sm sm:gap-3 sm:px-4"
+            style={{ paddingBottom: 'calc(0.75rem + var(--app-safe-area-bottom, 0px))' }}
+          >
             <div className="flex items-center gap-1 text-[10px] text-white/60">
               <Users size={12} />
               <span>{viewerCount} watching</span>
@@ -740,7 +771,10 @@ export default function LiveStreamPage() {
           </div>
         ) : (
           /* Viewer controls */
-          <div className="flex items-center gap-2 px-3 py-2.5 bg-black/50 backdrop-blur-sm flex-shrink-0">
+          <div
+            className="flex shrink-0 items-center gap-2 bg-black/50 px-3 py-2.5 backdrop-blur-sm"
+            style={{ paddingBottom: 'calc(0.625rem + var(--app-safe-area-bottom, 0px))' }}
+          >
             <div className="flex gap-1.5 flex-1">
               {REACTIONS.slice(0, 5).map(e => (
                 <button key={e} onClick={() => sendReaction(e)} className="text-lg hover:scale-125 transition-transform active:scale-90">
@@ -784,14 +818,43 @@ export default function LiveStreamPage() {
         )}
       </div>
 
+      {mobileChatOpen && (
+        <button
+          type="button"
+          aria-label="Close live chat"
+          className="fixed inset-0 z-40 bg-black/70 backdrop-blur-[1px] lg:hidden"
+          onClick={() => setMobileChatOpen(false)}
+        />
+      )}
+
       {/* ── Chat sidebar ── */}
-      <div className="w-72 flex flex-col bg-[#0a0000] border-l border-[#8B0000]/20 flex-shrink-0 lg:flex">
+      <aside
+        id="live-stream-chat"
+        aria-label="Live chat"
+        className={`flex-col border-l border-[#8B0000]/20 bg-[#0a0000] ${
+          mobileChatOpen
+            ? 'fixed inset-y-0 right-0 z-50 flex w-full max-w-sm shadow-2xl'
+            : 'hidden'
+        } lg:relative lg:inset-auto lg:z-auto lg:flex lg:w-72 lg:max-w-none lg:shrink-0 lg:shadow-none`}
+        style={{ paddingTop: 'var(--app-safe-area-top, 0px)', paddingBottom: 'var(--app-safe-area-bottom, 0px)' }}
+      >
         {/* Chat header */}
         <div className="px-3 py-2.5 border-b border-[#8B0000]/20 flex items-center justify-between flex-shrink-0">
           <span className="text-xs font-bold text-text-light">Live Chat</span>
-          <div className="flex items-center gap-1 text-[10px] text-text-muted">
-            <Eye size={10} />
-            <span>{viewerCount}</span>
+          <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1 text-[10px] text-text-muted">
+              <Eye size={10} />
+              <span>{viewerCount}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setMobileChatOpen(false)}
+              aria-label="Close live chat"
+              data-testid="button-close-live-chat"
+              className="flex h-8 w-8 items-center justify-center rounded-full text-text-muted transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+            >
+              <X size={15} />
+            </button>
           </div>
         </div>
 
@@ -862,7 +925,7 @@ export default function LiveStreamPage() {
             </p>
           )}
         </div>
-      </div>
+      </aside>
 
       <style>{`
         @keyframes floatUp {
