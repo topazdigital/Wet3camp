@@ -37,11 +37,11 @@ export default function EventsPage() {
         <Header />
 
         {/* Hero */}
-        <div className="w-full relative h-40 bg-gradient-to-r from-[#4CAF50]/20 to-[#8B0000]/20 border-b border-color overflow-hidden flex items-end">
+        <div className="w-full relative h-40 bg-gradient-to-r from-[#FFD700]/10 to-[#8B0000]/25 border-b border-color overflow-hidden flex items-end">
           <div className="relative px-5 sm:px-8 pb-5 w-full">
             <div className="flex items-center gap-2 mb-2">
-              <div className="w-2 h-2 rounded-full bg-[#4CAF50] animate-pulse" />
-              <span className="text-xs text-[#4CAF50] font-bold uppercase tracking-widest">Events</span>
+              <div className="w-2 h-2 rounded-full bg-[#FFD700] animate-pulse" />
+              <span className="text-xs text-[#FFD700] font-bold uppercase tracking-widest">Events</span>
             </div>
             <h1 className="text-3xl font-black text-text-light">Exclusive Events</h1>
             <p className="text-sm text-text-muted mt-1">Curated social gatherings with verified escorts — Nairobi, Mombasa & beyond</p>
@@ -52,7 +52,7 @@ export default function EventsPage() {
         <div className="px-4 sm:px-6 py-3 border-b border-color flex flex-col sm:flex-row gap-3">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
             <Filter size={13} className="text-text-muted flex-shrink-0" />
-            {CATS.map(c => <button key={c} onClick={() => setCat(c)} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${cat === c ? 'bg-[#4CAF50] text-white' : 'bg-card-bg border border-color text-text-muted hover:border-text-muted'}`}>{c}</button>)}
+            {CATS.map(c => <button key={c} onClick={() => setCat(c)} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${cat === c ? 'bg-[#8B0000] text-white' : 'bg-card-bg border border-color text-text-muted hover:border-text-muted'}`}>{c}</button>)}
           </div>
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
             <MapPin size={13} className="text-text-muted flex-shrink-0" />
@@ -80,12 +80,12 @@ export default function EventsPage() {
           {/* Empty */}
           {!loading && events.length === 0 && (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-              <PartyPopper size={48} className="text-[#4CAF50]/30 mb-4" />
+              <PartyPopper size={48} className="text-[#FFD700]/40 mb-4" />
               <h2 className="text-lg font-bold text-text-light mb-2">No Events Scheduled</h2>
               <p className="text-sm text-text-muted max-w-xs mb-5">
                 Events are added by the platform team. Check back soon — VIP mixers and private dinners are coming.
               </p>
-              <a href="mailto:admin@wet3.camp" className="px-5 py-2.5 bg-[#4CAF50] text-white text-sm font-bold rounded-xl hover:opacity-90 transition-all">
+              <a href="mailto:admin@wet3.camp" className="px-5 py-2.5 bg-[#8B0000] text-white text-sm font-bold rounded-xl hover:bg-[#a00000] transition-all">
                 Submit Your Event
               </a>
             </div>
@@ -97,11 +97,11 @@ export default function EventsPage() {
               <p className="text-xs text-text-muted mb-4">{events.length} upcoming events</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {events.map(ev => (
-                  <div key={ev.id} className="bg-card-bg border border-color rounded-2xl overflow-hidden hover:border-[#4CAF50]/50 hover:shadow-lg hover:shadow-[#4CAF50]/10 transition-all group">
+                  <div key={ev.id} className="bg-card-bg border border-color rounded-2xl overflow-hidden hover:border-[#FFD700]/40 hover:shadow-lg hover:shadow-[#8B0000]/15 transition-all group">
                     <div className="relative h-44 overflow-hidden">
                       {ev.image_url
                         ? <img src={ev.image_url} alt={ev.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                        : <div className="w-full h-full bg-gradient-to-br from-[#4CAF50]/20 to-[#8B0000]/20 flex items-center justify-center"><PartyPopper size={40} className="text-[#4CAF50]/40" /></div>
+                        : <div className="w-full h-full bg-gradient-to-br from-[#FFD700]/10 to-[#8B0000]/20 flex items-center justify-center"><PartyPopper size={40} className="text-[#FFD700]/50" /></div>
                       }
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
                       {ev.featured && <div className="absolute top-3 left-3 px-2.5 py-1 bg-[#FFD700] text-black text-[10px] font-black rounded-full">★ FEATURED</div>}
@@ -122,10 +122,10 @@ export default function EventsPage() {
                       </div>
                       {ev.capacity > 0 && (
                         <div className="w-full h-1.5 bg-dark-bg rounded-full mb-3 overflow-hidden">
-                          <div className="h-full bg-[#4CAF50] rounded-full" style={{ width: `${Math.min(100, ((ev.attending || 0) / ev.capacity) * 100)}%` }} />
+                          <div className="h-full bg-[#FFD700] rounded-full" style={{ width: `${Math.min(100, ((ev.attending || 0) / ev.capacity) * 100)}%` }} />
                         </div>
                       )}
-                      <button className="w-full py-2.5 bg-gradient-to-r from-[#4CAF50] to-[#45a049] text-white font-bold text-xs rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2">
+                      <button className="w-full py-2.5 bg-gradient-to-r from-[#8B0000] to-[#a00000] text-white font-bold text-xs rounded-xl hover:opacity-90 transition-all flex items-center justify-center gap-2">
                         <Ticket size={12} /> Book Ticket
                       </button>
                     </div>
