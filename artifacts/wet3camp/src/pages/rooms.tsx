@@ -96,7 +96,7 @@ function BookingModal({ room, onClose }: { room: Room; onClose: () => void }) {
               <p className="text-[11px] text-text-muted"><span className="text-text-light font-semibold">Total:</span> <span className="text-[#FFD700] font-bold">KES {Number(result.totalAmount).toLocaleString()}</span></p>
               <p className="text-[11px] text-text-muted"><span className="text-text-light font-semibold">Confirmation email:</span> {result.guestEmail}</p>
             </div>
-            <button onClick={onClose} className="w-full py-2.5 bg-[#FF9800] text-white font-bold text-sm rounded-xl hover:opacity-90 transition-all">Close</button>
+            <button onClick={onClose} className="w-full py-2.5 bg-[#8B0000] text-white font-bold text-sm rounded-xl hover:bg-[#a00000] transition-all">Close</button>
           </div>
         ) : (
           <form onSubmit={submit} className="p-5 space-y-4">
@@ -111,46 +111,46 @@ function BookingModal({ room, onClose }: { room: Room; onClose: () => void }) {
               <div className="bg-card-bg border border-color rounded-xl p-3 col-span-2">
                 <p className="text-[10px] text-text-muted mb-0.5">Rate</p>
                 <p className="text-sm font-bold text-text-light">KES {room.price_night.toLocaleString()} / night</p>
-                {nights > 0 && <p className="text-xs text-[#FF9800] font-bold mt-1">{nights} night{nights>1?'s':''} → KES {totalAmount.toLocaleString()}</p>}
+                {nights > 0 && <p className="text-xs text-[#FFD700] font-bold mt-1">{nights} night{nights>1?'s':''} → KES {totalAmount.toLocaleString()}</p>}
               </div>
             </div>
 
             <div>
               <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5 flex items-center gap-1"><Users size={9}/> Full Name *</label>
-              <input required value={form.guestName} onChange={e=>set('guestName',e.target.value)} placeholder="Your full name" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#FF9800] transition-all"/>
+              <input required value={form.guestName} onChange={e=>set('guestName',e.target.value)} placeholder="Your full name" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#FFD700] transition-all"/>
             </div>
 
             <div>
               <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5 flex items-center gap-1"><Mail size={9}/> Email Address *</label>
-              <input required type="email" value={form.guestEmail} onChange={e=>set('guestEmail',e.target.value)} placeholder="your@email.com" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#FF9800] transition-all"/>
+              <input required type="email" value={form.guestEmail} onChange={e=>set('guestEmail',e.target.value)} placeholder="your@email.com" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#FFD700] transition-all"/>
             </div>
 
             <div>
               <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5 flex items-center gap-1"><Phone size={9}/> Phone / WhatsApp</label>
-              <input type="tel" value={form.guestPhone} onChange={e=>set('guestPhone',e.target.value)} placeholder="07XX XXX XXX" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#FF9800] transition-all"/>
+              <input type="tel" value={form.guestPhone} onChange={e=>set('guestPhone',e.target.value)} placeholder="07XX XXX XXX" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#FFD700] transition-all"/>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5 flex items-center gap-1"><Calendar size={9}/> Check-in *</label>
-                <input required type="date" min={today} value={form.checkIn} onChange={e=>set('checkIn',e.target.value)} className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#FF9800] transition-all"/>
+                <input required type="date" min={today} value={form.checkIn} onChange={e=>set('checkIn',e.target.value)} className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#FFD700] transition-all"/>
               </div>
               <div>
                 <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5 flex items-center gap-1"><Calendar size={9}/> Check-out *</label>
-                <input required type="date" min={form.checkIn||today} value={form.checkOut} onChange={e=>set('checkOut',e.target.value)} className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#FF9800] transition-all"/>
+                <input required type="date" min={form.checkIn||today} value={form.checkOut} onChange={e=>set('checkOut',e.target.value)} className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#FFD700] transition-all"/>
               </div>
             </div>
 
             <div>
               <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5 flex items-center gap-1"><Users size={9}/> Number of Guests</label>
-              <select value={form.guests} onChange={e=>set('guests',parseInt(e.target.value))} className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#FF9800] transition-all">
+              <select value={form.guests} onChange={e=>set('guests',parseInt(e.target.value))} className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light focus:outline-none focus:border-[#FFD700] transition-all">
                 {[1,2,3,4].map(n=><option key={n} value={n}>{n} guest{n>1?'s':''}</option>)}
               </select>
             </div>
 
             <div>
               <label className="text-[10px] text-text-muted uppercase tracking-widest block mb-1.5 flex items-center gap-1"><MessageSquare size={9}/> Notes (optional)</label>
-              <textarea rows={2} value={form.notes} onChange={e=>set('notes',e.target.value)} placeholder="Any special requests or notes…" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#FF9800] transition-all resize-none"/>
+              <textarea rows={2} value={form.notes} onChange={e=>set('notes',e.target.value)} placeholder="Any special requests or notes…" className="w-full px-3.5 py-2.5 bg-card-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/50 focus:outline-none focus:border-[#FFD700] transition-all resize-none"/>
             </div>
 
             <p className="text-[10px] text-text-muted">A confirmation email will be sent to your address. We'll contact you within 2 hours to confirm availability.</p>
@@ -158,7 +158,7 @@ function BookingModal({ room, onClose }: { room: Room; onClose: () => void }) {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-[#FF9800] to-[#f57c00] text-white font-black text-sm rounded-xl hover:opacity-90 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
+              className="w-full py-3 bg-gradient-to-r from-[#8B0000] to-[#a00000] text-white font-black text-sm rounded-xl hover:opacity-90 transition-all disabled:opacity-60 flex items-center justify-center gap-2"
             >
               {loading ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"/> : null}
               {loading ? 'Submitting…' : `Book for KES ${totalAmount.toLocaleString()}`}
@@ -209,10 +209,10 @@ export default function RoomsPage() {
       <Sidebar/>
       <div className="flex-1 w-full overflow-x-hidden lg:pb-0 pb-24 min-w-0">
         <Header/>
-        <div className="w-full relative h-40 border-b border-color overflow-hidden flex items-end" style={{background:'linear-gradient(135deg,#FF980020,#8B000020)'}}>
+        <div className="w-full relative h-40 border-b border-color overflow-hidden flex items-end" style={{background:'linear-gradient(135deg,#FFD70018,#8B000030)'}}>
           <div className="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=1200&h=300&fit=crop')] bg-cover bg-center opacity-10"/>
           <div className="relative px-5 sm:px-8 pb-5 w-full">
-            <div className="flex items-center gap-2 mb-2"><Hotel size={13} className="text-[#FF9800]"/><span className="text-xs text-[#FF9800] font-bold uppercase tracking-widest">Rooms & Hotels</span></div>
+            <div className="flex items-center gap-2 mb-2"><Hotel size={13} className="text-[#FFD700]"/><span className="text-xs text-[#FFD700] font-bold uppercase tracking-widest">Rooms & Hotels</span></div>
             <h1 className="text-3xl font-black text-text-light">Private Rooms</h1>
             <p className="text-sm text-text-muted mt-1">Discreet, verified hotel rooms for private bookings across Kenya</p>
           </div>
@@ -221,7 +221,7 @@ export default function RoomsPage() {
         <div className="px-4 sm:px-6 py-3 border-b border-color flex flex-wrap gap-3">
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
             <MapPin size={13} className="text-text-muted flex-shrink-0"/>
-            {cities.map(c=><button key={c} onClick={()=>setCity(c)} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${city===c?'bg-[#FF9800] text-white':'bg-card-bg border border-color text-text-muted hover:border-text-muted'}`}>{c}</button>)}
+            {cities.map(c=><button key={c} onClick={()=>setCity(c)} className={`px-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${city===c?'bg-[#8B0000] text-white':'bg-card-bg border border-color text-text-muted hover:border-text-muted'}`}>{c}</button>)}
           </div>
           <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
             <Filter size={13} className="text-text-muted flex-shrink-0"/>
@@ -232,7 +232,7 @@ export default function RoomsPage() {
         <div className="px-4 sm:px-6 py-5">
           {loading && (
             <div className="flex items-center justify-center py-20">
-              <Loader2 size={28} className="animate-spin text-[#FF9800]"/>
+              <Loader2 size={28} className="animate-spin text-[#FFD700]"/>
             </div>
           )}
 
@@ -254,7 +254,7 @@ export default function RoomsPage() {
               )}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {rooms.map(r=>(
-                  <div key={r.id} className={`bg-card-bg border rounded-2xl overflow-hidden transition-all group ${r.available?'border-color hover:border-[#FF9800]/50 hover:shadow-lg hover:shadow-[#FF9800]/10':'border-color opacity-60'}`}>
+                  <div key={r.id} className={`bg-card-bg border rounded-2xl overflow-hidden transition-all group ${r.available?'border-color hover:border-[#FFD700]/50 hover:shadow-lg hover:shadow-[#8B0000]/10':'border-color opacity-60'}`}>
                     <div className="relative h-44 overflow-hidden">
                       <img
                         src={r.image || 'https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=400&h=250&fit=crop'}
@@ -291,7 +291,7 @@ export default function RoomsPage() {
                       <button
                         disabled={!r.available}
                         onClick={() => r.available && setBookingRoom(r)}
-                        className={`w-full py-2.5 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 ${r.available?'bg-gradient-to-r from-[#FF9800] to-[#f57c00] text-white hover:opacity-90':'bg-dark-bg text-text-muted cursor-not-allowed'}`}
+                        className={`w-full py-2.5 font-bold text-xs rounded-xl transition-all flex items-center justify-center gap-2 ${r.available?'bg-gradient-to-r from-[#8B0000] to-[#a00000] text-white hover:opacity-90':'bg-dark-bg text-text-muted cursor-not-allowed'}`}
                       >
                         {r.available?'Book This Room':'Not Available'}
                       </button>
