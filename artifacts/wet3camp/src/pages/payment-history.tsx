@@ -110,7 +110,7 @@ export default function PaymentHistory() {
 
             {/* Summary card */}
             {!loading && payments.length > 0 && (
-              <div className="grid grid-cols-3 gap-3 mb-6">
+              <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div className="bg-card-bg border border-color rounded-xl p-3 text-center">
                   <p className="text-[10px] text-text-muted uppercase tracking-wider mb-1">Total Payments</p>
                   <p className="text-xl font-black text-text-light">{payments.length}</p>
@@ -119,9 +119,9 @@ export default function PaymentHistory() {
                   <p className="text-[10px] text-text-muted uppercase tracking-wider mb-1">Successful</p>
                   <p className="text-xl font-black text-green-400">{payments.filter(p => p.status === 'paid').length}</p>
                 </div>
-                <div className="bg-card-bg border border-color rounded-xl p-3 text-center">
+                <div className="col-span-2 rounded-xl border border-color bg-card-bg p-3 text-center sm:col-span-1">
                   <p className="text-[10px] text-text-muted uppercase tracking-wider mb-1">Total Paid</p>
-                  <p className="text-xl font-black text-text-light">KES {totalPaid.toLocaleString()}</p>
+                  <p className="break-words text-lg font-black text-text-light sm:text-xl">KES {totalPaid.toLocaleString()}</p>
                 </div>
               </div>
             )}
