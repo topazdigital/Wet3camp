@@ -188,7 +188,7 @@ export default function AreaEscorts() {
                 <ChevronRight size={11} />
                 <span className="text-text-light">{area.name}</span>
               </nav>
-              <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#d89191]">
+              <p className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.18em] text-[#FFD700]">
                 <MapPin size={13} /> {area.cityName}, Kenya
               </p>
               <h1 data-testid="heading-area-title" className="text-3xl font-black text-text-light sm:text-4xl">
@@ -208,8 +208,8 @@ export default function AreaEscorts() {
               <p className="text-sm leading-7 text-text-muted">{area.intro}</p>
               <div className="mt-5 grid gap-3 sm:grid-cols-3">
                 <div className="flex items-center gap-2 text-xs text-text-muted"><Shield size={15} className="text-green-400" /> Public profile details</div>
-                <div className="flex items-center gap-2 text-xs text-text-muted"><MapPin size={15} className="text-[#d89191]" /> Area-specific results</div>
-                <div className="flex items-center gap-2 text-xs text-text-muted"><Users size={15} className="text-[#d89191]" /> Direct contact options</div>
+                <div className="flex items-center gap-2 text-xs text-text-muted"><MapPin size={15} className="text-[#FFD700]" /> Area-specific results</div>
+                <div className="flex items-center gap-2 text-xs text-text-muted"><Users size={15} className="text-[#FFD700]" /> Direct contact options</div>
               </div>
             </section>
 
@@ -223,7 +223,7 @@ export default function AreaEscorts() {
                     {loading ? 'Loading current profiles…' : `${total} active profile${total === 1 ? '' : 's'} listing this area`}
                   </p>
                 </div>
-                <Link href={`/search?city=${encodeURIComponent(area.cityName)}&area=${encodeURIComponent(area.filterArea)}`} data-testid="link-area-search" className="hidden rounded-lg border border-[#8B0000]/60 px-3 py-2 text-xs font-bold text-[#d89191] hover:bg-[#8B0000]/10 sm:inline-flex">
+                <Link href={`/search?city=${encodeURIComponent(area.cityName)}&area=${encodeURIComponent(area.filterArea)}`} data-testid="link-area-search" className="hidden rounded-lg border border-[#8B0000]/60 px-3 py-2 text-xs font-bold text-[#FFD700] hover:bg-[#8B0000]/10 sm:inline-flex">
                   Open filters
                 </Link>
               </div>
