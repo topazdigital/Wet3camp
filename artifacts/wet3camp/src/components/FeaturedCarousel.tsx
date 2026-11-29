@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useCallback, useState } from 'react'
 import { Link } from 'wouter'
-import { Star, MapPin, CheckCircle2 } from 'lucide-react'
+import { Star, MapPin, CheckCircle2, Crown, ArrowRight } from 'lucide-react'
 import { api, type ApiEscort } from '@/lib/api'
 import { getSlug } from '@/data/escorts'
 import ProfilePhoto from '@/components/ProfilePhoto'
+import { useAuth } from '@/lib/auth-context'
 
 const CARD_W = 220
 const GAP    = 12
@@ -75,8 +76,13 @@ function getDiscoveryProfiles(candidates: ApiEscort[]): ApiEscort[] {
 }
 
 export default function FeaturedCarousel() {
+  const { user, isAuthReady } = useAuth()
   const [escorts, setEscorts] = useState<ApiEscort[]>([])
   const [isDiscoveryFallback, setIsDiscoveryFallback] = useState(false)
+  const showFeaturedPrompt = isAuthReady &&
+    user?.role === 'escort' &&
+    user.approved === true &&
+    user.hasEscortProfile === true
 
   useEffect(() => {
     let cancelled = false
@@ -150,10 +156,15 @@ export default function FeaturedCarousel() {
   const onTouchMove  = (e: React.TouchEvent)  => { if (!dragging.current) return; offsetRef.current = startOff.current - (e.touches[0].clientX - startX.current); applyTransform() }
   const onTouchEnd   = ()                      => { dragging.current = false }
 
-  if (escorts.length === 0) return null
+  if (escorts.length === 0 && !showFeaturedPrompt) return null
 
   return (
-    <section className="border-b border-color px-3 py-4 sm:px-5" aria-label={isDiscoveryFallback ? 'Discover profiles' : 'Featured profiles'}>
+    <section
+      className="border-b border-color px-3 py-4 sm:px-5"
+      aria-label={escorts.length === 0 ? 'Featured placement' : isDiscoveryFallback ? 'Discover profiles' : 'Featured profiles'}
+    >
+      {escorts.length > 0 && (
+        <>
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-bold text-text-light" data-testid="text-home-profile-carousel-title">
@@ -245,6 +256,31 @@ export default function FeaturedCarousel() {
           })}
         </div>
       </div>
+        </>
+      )}
+      {showFeaturedPrompt && (
+        <div
+          className="mt-4 flex flex-col gap-3 rounded-2xl border border-[#FFD700]/25 bg-gradient-to-r from-[#8B0000]/20 to-[#B8860B]/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+          data-testid="home-featured-placement-prompt"
+        >
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFD700]/10 text-[#FFD700]">
+              <Crown size={18} />
+            </span>
+            <div>
+              <h3 className="text-sm font-bold text-text-light">Want your profile featured here?</h3>
+              <p className="mt-0.5 text-xs text-text-muted">Choose a paid featured plan to apply for a homepage carousel spot.</p>
+            </div>
+          </div>
+          <Link
+            href="/featured-upgrade"
+            className="inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-[#8B0000] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#a00000]"
+            data-testid="link-home-featured-upgrade"
+          >
+            Place my profile here <ArrowRight size={14} />
+          </Link>
+        </div>
+      )}
     </section>
   )
 }
