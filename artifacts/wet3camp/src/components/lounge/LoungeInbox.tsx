@@ -153,7 +153,7 @@ export default function LoungeInbox({
                 </span>
               )}
             </div>
-            {error && !selectedId && <p role="alert" className="border-b border-[#8B0000]/50 bg-[#8B0000]/10 px-4 py-2 text-[11px] text-[#ffb3b3]">{error}</p>}
+            {error && !selectedId && <p role="alert" className="border-b border-[#8B0000]/50 bg-[#8B0000]/10 px-4 py-2 text-[11px] text-[#EF4444]">{error}</p>}
             <div className="min-h-0 flex-1 overflow-y-auto">
               {loadingConversations && conversations.length === 0 ? (
                 <div className="flex items-center justify-center gap-2 px-4 py-8 text-xs text-[#a6978d]">
@@ -225,7 +225,7 @@ export default function LoungeInbox({
                 </div>
 
                 <form onSubmit={sendMessage} className="shrink-0 border-t border-[#333] bg-[#111] p-3 sm:p-4">
-                  {error && <p role="alert" className="mb-2 text-xs text-[#ffb3b3]">{error}</p>}
+                  {error && <p role="alert" className="mb-2 text-xs text-[#EF4444]">{error}</p>}
                   <div className="flex items-end gap-2">
                     <textarea
                       value={draft}
