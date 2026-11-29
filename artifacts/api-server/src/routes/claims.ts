@@ -381,6 +381,21 @@ router.get('/admin/claims', requireAuth, async (req: AuthRequest, res) => {
   }
 })
 
+router.get('/admin/claims/pending-count', requireAuth, async (req: AuthRequest, res) => {
+  if (req.userRole !== 'admin') { res.status(403).json({ message: 'Admin access required' }); return }
+  const pool = getPool()
+  if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
+  try {
+    const [[row]] = await pool.query<any[]>(
+      "SELECT COUNT(*) AS pending_count FROM profile_claims WHERE status = 'pending'",
+    )
+    res.json({ pendingCount: Number(row?.pending_count ?? 0) })
+  } catch (err: any) {
+    console.error('[claim pending count]', err?.message ?? err)
+    res.status(500).json({ message: 'Failed to fetch pending claim count' })
+  }
+})
+
 // Verification videos are stored in the claim row, never in the public uploads directory.
 router.get('/admin/claims/:id/video', requireAuth, async (req: AuthRequest, res) => {
   if (req.userRole !== 'admin') { res.status(403).json({ message: 'Admin access required' }); return }
@@ -417,8 +432,9 @@ router.get('/admin/claims/:id/video', requireAuth, async (req: AuthRequest, res)
   }
 })
 
-// ── PATCH /api/admin/claims/:id/approve ──────────────────────────────────────
-router.patch('/admin/claims/:id/approve', requireAuth, async (req: AuthRequest, res) => {
+// Apache on the production host can reject admin PATCH requests with HTTP 406.
+// Keep PATCH for compatibility and expose the same authenticated operation as POST.
+async function approveProfileClaim(req: AuthRequest, res: any) {
   if (req.userRole !== 'admin') { res.status(403).json({ message: 'Admin access required' }); return }
   const pool = getPool()
   if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
@@ -582,10 +598,12 @@ router.patch('/admin/claims/:id/approve', requireAuth, async (req: AuthRequest, 
       message: statusCode === 500 ? 'Failed to approve claim' : err.message,
     })
   }
-})
+}
 
-// ── PATCH /api/admin/claims/:id/reject ───────────────────────────────────────
-router.patch('/admin/claims/:id/reject', requireAuth, async (req: AuthRequest, res) => {
+router.patch('/admin/claims/:id/approve', requireAuth, approveProfileClaim)
+router.post('/admin/claims/:id/approve', requireAuth, approveProfileClaim)
+
+async function rejectProfileClaim(req: AuthRequest, res: any) {
   if (req.userRole !== 'admin') { res.status(403).json({ message: 'Admin access required' }); return }
   const pool = getPool()
   if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
@@ -649,6 +667,9 @@ router.patch('/admin/claims/:id/reject', requireAuth, async (req: AuthRequest, r
       message: statusCode === 500 ? 'Failed to reject claim' : err.message,
     })
   }
-})
+}
+
+router.patch('/admin/claims/:id/reject', requireAuth, rejectProfileClaim)
+router.post('/admin/claims/:id/reject', requireAuth, rejectProfileClaim)
 
 export default router
