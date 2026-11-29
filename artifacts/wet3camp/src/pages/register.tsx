@@ -689,17 +689,27 @@ export default function RegisterPage() {
             <p className="text-sm text-text-muted mb-6">Choose how you'd like to use the platform</p>
             <div className="grid grid-cols-2 gap-3 sm:gap-4">
               {[
-                { r:'client', icon:'👤', title:"I'm a Client", desc:'Browse and connect with escorts', perks:['Access all profiles','Private messaging','Discreet billing','Rate escorts'], color:'#FFD700' },
-                { r:'escort', icon:'⭐', title:"I'm an Escort", desc:'Create and manage your profile', perks:['Free Standard profile','Set your own rates and services','Keep your details up to date','Optional paid visibility upgrades'], color:'#8B0000' },
-              ].map(({ r, icon, title, desc, perks, color }) => (
-                <button key={r} onClick={() => setRole(r as 'client'|'escort')} className={`p-4 min-[390px]:p-5 rounded-2xl border-2 text-left transition-all ${role === r ? 'border-[#8B0000] bg-[#8B0000]/10' : 'border-color bg-card-bg hover:border-[#8B0000]/40'}`}>
-                  <div className="w-10 h-10 min-[390px]:w-12 min-[390px]:h-12 rounded-2xl flex items-center justify-center text-xl min-[390px]:text-2xl mb-2 min-[390px]:mb-3" style={{ backgroundColor: color + '20' }}>{icon}</div>
-                  <p className="font-bold text-text-light text-sm mb-1">{title}</p>
-                  <p className="text-[11px] text-text-muted mb-3">{desc}</p>
-                  <div className="space-y-1">
-                    {perks.map(p => <div key={p} className="flex items-center gap-1.5"><CheckCircle2 size={10} className="text-[#28a745]" /><span className="text-[10px] text-text-muted">{p}</span></div>)}
+                { r:'client', icon:'👤', image:'/register-client.jpg', title:"I'm a Client", desc:'Browse and connect with escorts', perks:['Access all profiles','Private messaging','Discreet billing','Rate escorts'], color:'#FFD700' },
+                { r:'escort', icon:'⭐', image:'/register-escort.jpg', title:"I'm an Escort", desc:'Create and manage your profile', perks:['Free Standard profile','Set your own rates and services','Keep your details up to date','Optional paid visibility upgrades'], color:'#8B0000' },
+              ].map(({ r, icon, image, title, desc, perks, color }) => (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={role === r}
+                  onClick={() => setRole(r as 'client'|'escort')}
+                  className={`group relative isolate min-h-[190px] overflow-hidden p-4 min-[390px]:p-5 rounded-2xl border-2 text-left transition-all ${role === r ? 'border-[#8B0000] bg-[#8B0000]/10' : 'border-color bg-card-bg hover:border-[#8B0000]/40'}`}
+                >
+                  <img src={image} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-center opacity-80 transition-transform duration-500 group-hover:scale-105" />
+                  <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-[#080808]/95 via-[#080808]/75 to-[#080808]/30" />
+                  <div className="relative z-10">
+                    <div className="w-10 h-10 min-[390px]:w-12 min-[390px]:h-12 rounded-2xl flex items-center justify-center text-xl min-[390px]:text-2xl mb-2 min-[390px]:mb-3" style={{ backgroundColor: color + '20' }}>{icon}</div>
+                    <p className="font-bold text-text-light text-sm mb-1">{title}</p>
+                    <p className="text-[11px] text-text-muted mb-3">{desc}</p>
+                    <div className="space-y-1">
+                      {perks.map(p => <div key={p} className="flex items-center gap-1.5"><CheckCircle2 size={10} className="text-[#28a745]" /><span className="text-[10px] text-text-muted">{p}</span></div>)}
+                    </div>
+                    {role === r && <div className="mt-3 text-[10px] text-[#8B0000] font-bold flex items-center gap-1"><CheckCircle2 size={10} fill="#8B0000" className="text-white" /> Selected</div>}
                   </div>
-                  {role === r && <div className="mt-3 text-[10px] text-[#8B0000] font-bold flex items-center gap-1"><CheckCircle2 size={10} fill="#8B0000" className="text-white" /> Selected</div>}
                 </button>
               ))}
             </div>
