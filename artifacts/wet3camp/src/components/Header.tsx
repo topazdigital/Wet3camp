@@ -57,7 +57,7 @@ function SearchDropdown({ results, loading, query, onClose }: {
                   </div>
                 )}
                 {r.verified && (
-                  <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#2196F3] border border-card-bg flex items-center justify-center">
+                  <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#FFD700] border border-card-bg flex items-center justify-center">
                     <Star size={8} className="text-white fill-white" />
                   </div>
                 )}
@@ -253,7 +253,7 @@ export default function Header() {
                     </span>
                     <div className="flex items-center gap-2">
                       {unreadCount > 0 && (
-                        <button onClick={markAllRead} className="text-[10px] text-[#2196F3] hover:underline">Mark all read</button>
+                        <button onClick={markAllRead} className="text-[10px] text-[#FFD700] hover:underline">Mark all read</button>
                       )}
                       <button onClick={() => setNotifOpen(false)}><X size={14} className="text-text-muted" /></button>
                     </div>
@@ -286,7 +286,7 @@ export default function Header() {
           )}
 
           {/* Favorites */}
-          <Link href="/favorites" className="hidden sm:flex p-2 text-text-muted hover:text-[#E91E63] rounded-lg hover:bg-dark-bg transition-colors">
+          <Link href="/favorites" className="hidden sm:flex p-2 text-text-muted hover:text-[#FFD700] rounded-lg hover:bg-dark-bg transition-colors">
             <Heart size={18} />
           </Link>
 
