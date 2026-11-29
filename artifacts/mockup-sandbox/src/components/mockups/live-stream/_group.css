@@ -1,0 +1,35 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
+
+:root {
+  --primary-color: #8b0000;
+  --secondary-color: #ffd700;
+  --dark-bg: #0a0a0a;
+  --card-bg: #1a1a1a;
+  --text-light: #e0e0e0;
+  --text-muted: #999999;
+  --border-color: #333333;
+  --background: 0 0% 4%;
+  --foreground: 0 0% 88%;
+  --card: 0 0% 10%;
+  --card-foreground: 0 0% 88%;
+  --border: 0 0% 20%;
+  --ring: 0 100% 27.3%;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --font-sans: "Inter", sans-serif;
+  --color-primary-color: var(--primary-color);
+  --color-secondary-color: var(--secondary-color);
+  --color-dark-bg: var(--dark-bg);
+  --color-card-bg: var(--card-bg);
+  --color-text-light: var(--text-light);
+  --color-text-muted: var(--text-muted);
+  --color-border-color: var(--border-color);
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-border: hsl(var(--border));
+  --color-ring: hsl(var(--ring));
+}
