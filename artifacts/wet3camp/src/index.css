@@ -12,16 +12,16 @@
   --text-muted: #999;
   --border-color: #333;
   --available-green: #28a745;
-  --available-orange: #FF9800;
+  --available-orange: #FFD700;
   --elite-color: #8B0000;
   --vip-color: #B8860B;
   --premium-color: #FFD700;
   --free-color: #6c757d;
-  --video-color: #E91E63;
+  --video-color: #8B0000;
   --yes-color: #10B981;
   --no-color: #EF4444;
-  --market-bg: #1e1e2e;
-  --market-border: #2d2d44;
+  --market-bg: #1a1a1a;
+  --market-border: #333;
   --app-safe-area-top: env(safe-area-inset-top, 0px);
   --app-safe-area-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -44,11 +44,11 @@
   --border: 0 0% 20%;
   --input: 0 0% 20%;
   --ring: 0 100% 27.3%;
-  --chart-1: 12 76% 61%;
-  --chart-2: 173 58% 39%;
-  --chart-3: 197 37% 24%;
-  --chart-4: 43 74% 66%;
-  --chart-5: 27 87% 67%;
+  --chart-1: 0 100% 27.3%;
+  --chart-2: 51 100% 50%;
+  --chart-3: 0 69% 42%;
+  --chart-4: 43 74% 50%;
+  --chart-5: 0 0% 60%;
   --radius: 0.5rem;
   --sidebar: 0 0% 10%;
   --sidebar-foreground: 0 0% 88%;
