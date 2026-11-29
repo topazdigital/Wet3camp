@@ -79,10 +79,37 @@ export default function FeaturedCarousel() {
   const { user, isAuthReady } = useAuth()
   const [escorts, setEscorts] = useState<ApiEscort[]>([])
   const [isDiscoveryFallback, setIsDiscoveryFallback] = useState(false)
-  const showFeaturedPrompt = isAuthReady &&
+  const isEligibleEscort = isAuthReady &&
     user?.role === 'escort' &&
     user.approved === true &&
     user.hasEscortProfile === true
+  const [ownProfileId, setOwnProfileId] = useState<string | null>(null)
+  const [ownProfileUserId, setOwnProfileUserId] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+    setOwnProfileId(null)
+    setOwnProfileUserId(null)
+
+    if (!isEligibleEscort || !user?.id) return
+
+    api.profile.getEscort()
+      .then(profile => {
+        if (cancelled) return
+        setOwnProfileId(profile?.id ? String(profile.id) : null)
+        setOwnProfileUserId(String(user.id))
+      })
+      .catch(() => {
+        // Hide the prompt when ownership cannot be confirmed.
+      })
+
+    return () => { cancelled = true }
+  }, [isEligibleEscort, user?.id])
+
+  const showFeaturedPrompt = isEligibleEscort &&
+    ownProfileUserId === String(user.id) &&
+    !!ownProfileId &&
+    !escorts.some(profile => String(profile.id) === ownProfileId)
 
   useEffect(() => {
     let cancelled = false
@@ -161,22 +188,17 @@ export default function FeaturedCarousel() {
   return (
     <section
       className="border-b border-color px-3 py-4 sm:px-5"
-      aria-label={escorts.length === 0 ? 'Featured placement' : isDiscoveryFallback ? 'Discover profiles' : 'Featured profiles'}
+      aria-label={escorts.length === 0 ? 'Featured placement' : isDiscoveryFallback ? 'Profile carousel' : 'Featured profiles'}
     >
       {escorts.length > 0 && (
         <>
-      <div className="mb-3 flex items-center justify-between gap-3">
-        <div>
+      {!isDiscoveryFallback && (
+        <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-sm font-bold text-text-light" data-testid="text-home-profile-carousel-title">
-            {isDiscoveryFallback ? 'Discover profiles' : 'Featured profiles'}
+            Featured profiles
           </h2>
-          {isDiscoveryFallback && (
-            <p className="mt-0.5 text-[11px] text-text-muted" data-testid="text-home-profile-carousel-description">
-              A rotating selection of active profiles
-            </p>
-          )}
         </div>
-      </div>
+      )}
       <div
         className="overflow-hidden cursor-grab active:cursor-grabbing select-none"
         onMouseEnter={() => { pausedRef.current = true }}
