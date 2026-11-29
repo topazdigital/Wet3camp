@@ -74,7 +74,7 @@ export default function ReviewsPage() {
             {[
               [avgRating + '★', 'Average Rating', '#FFD700'],
               [reviews.length.toLocaleString() + '+', 'Verified Reviews', '#28a745'],
-              ['98%', '5-Star Bookings', '#2196F3'],
+              ['98%', '5-Star Bookings', '#FFD700'],
             ].map(([v,l,c]) => (
               <div key={l as string} className="text-center">
                 <p className="text-xl font-black" style={{color: c as string}}>{v}</p>
