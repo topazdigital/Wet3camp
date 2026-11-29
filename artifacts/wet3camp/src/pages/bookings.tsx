@@ -279,7 +279,7 @@ export default function BookingsPage() {
               { label: 'Upcoming',    count: upcoming.length,                                    color: '#28a745' },
               { label: 'Pending',     count: pending.length,                                     color: '#FFD700' },
               { label: 'Completed',   count: bookings.filter(b => b.status === 'completed').length, color: '#8B0000' },
-              { label: 'Total Spent', count: `KES ${(totalSpent/1000).toFixed(0)}K`,             color: '#E91E63' },
+              { label: 'Total Spent', count: `KES ${(totalSpent/1000).toFixed(0)}K`,             color: '#FFD700' },
             ].map(s => (
               <div key={s.label} className="bg-card-bg border border-color rounded-2xl p-3 sm:p-4 text-center">
                 <p className="text-lg sm:text-2xl font-black" style={{ color: s.color }}>{s.count}</p>
