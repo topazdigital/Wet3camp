@@ -501,7 +501,7 @@ export default function LiveStreamPage() {
     if (type === 'system') return 'text-[#FFD700]'
     if (type === 'join')   return 'text-[#28a745]/80'
     if (type === 'leave')  return 'text-text-muted/60'
-    if (type === 'gift')   return 'text-[#E91E63]'
+    if (type === 'gift')   return 'text-[#FFD700]'
     if (type === 'reaction') return 'text-[#FFD700]'
     return 'text-text-light'
   }
@@ -509,7 +509,7 @@ export default function LiveStreamPage() {
   if (loading) return (
     <div className="flex items-center justify-center min-h-screen bg-dark-bg">
       <div className="flex flex-col items-center gap-3">
-        <div className="w-8 h-8 rounded-full border-2 border-[#E91E63] border-t-transparent animate-spin" />
+        <div className="w-8 h-8 rounded-full border-2 border-[#8B0000] border-t-transparent animate-spin" />
         <p className="text-sm text-text-muted">Connecting to stream…</p>
       </div>
     </div>
@@ -536,14 +536,14 @@ export default function LiveStreamPage() {
             <Link href="/live" className="text-white/70 hover:text-white transition-colors">
               <X size={18} />
             </Link>
-            <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${!isBroadcaster || broadcastStatus === 'live' ? 'bg-[#E91E63]' : 'bg-amber-600'}`}>
+            <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full ${!isBroadcaster || broadcastStatus === 'live' ? 'bg-[#8B0000]' : 'bg-amber-600'}`}>
               <div className="w-1.5 h-1.5 bg-white rounded-full animate-pulse" />
               <span className="text-[10px] font-bold text-white">
                 {!isBroadcaster || broadcastStatus === 'live' ? 'LIVE' : broadcastStatus === 'error' ? 'VIDEO ISSUE' : 'CONNECTING'}
               </span>
             </div>
             {session?.image && (
-              <img src={session.image} alt={session.name} className="w-7 h-7 rounded-full object-cover border border-[#E91E63]/50" />
+              <img src={session.image} alt={session.name} className="w-7 h-7 rounded-full object-cover border border-[#FFD700]/50" />
             )}
             <div>
               <p className="text-xs font-bold text-white leading-none">{session?.name}</p>
@@ -570,7 +570,7 @@ export default function LiveStreamPage() {
               </button>
             )}
             {isBroadcaster && (
-              <button onClick={endStream} className="flex items-center gap-1 bg-[#E91E63] hover:bg-[#c2185b] px-3 py-1 rounded-full transition-colors">
+              <button onClick={endStream} className="flex items-center gap-1 bg-[#8B0000] hover:bg-[#a00000] px-3 py-1 rounded-full transition-colors">
                 <span className="text-[10px] font-bold text-white">End Live</span>
               </button>
             )}
@@ -600,16 +600,16 @@ export default function LiveStreamPage() {
               {/* Camera loading/error states */}
               {cameraState === 'loading' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80">
-                  <div className="w-10 h-10 rounded-full border-2 border-[#E91E63] border-t-transparent animate-spin mb-3" />
+                  <div className="w-10 h-10 rounded-full border-2 border-[#8B0000] border-t-transparent animate-spin mb-3" />
                   <p className="text-sm text-white/60">Starting camera…</p>
                 </div>
               )}
               {cameraState === 'denied' && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#0a0000] p-8 text-center">
-                  <CameraOff size={48} className="text-[#E91E63]/60 mb-4" />
+                  <CameraOff size={48} className="text-[#FFD700]/60 mb-4" />
                   <p className="text-base font-bold text-white mb-2">Camera access denied</p>
                   <p className="text-sm text-white/50 mb-4">Allow camera access in your browser settings, then refresh the page.</p>
-                  <button onClick={startCamera} className="px-4 py-2 bg-[#E91E63] text-white text-sm font-bold rounded-xl">Try Again</button>
+                  <button onClick={startCamera} className="px-4 py-2 bg-[#8B0000] text-white text-sm font-bold rounded-xl hover:bg-[#a00000]">Try Again</button>
                 </div>
               )}
               {cameraState === 'error' && (
@@ -617,7 +617,7 @@ export default function LiveStreamPage() {
                   <CameraOff size={48} className="text-red-400/60 mb-4" />
                   <p className="text-base font-bold text-white mb-2">Camera error</p>
                   <p className="text-sm text-white/50 mb-4">Could not access your camera. Check your device settings.</p>
-                  <button onClick={startCamera} className="px-4 py-2 bg-[#E91E63] text-white text-sm font-bold rounded-xl">Retry</button>
+                  <button onClick={startCamera} className="px-4 py-2 bg-[#8B0000] text-white text-sm font-bold rounded-xl hover:bg-[#a00000]">Retry</button>
                 </div>
               )}
             </>
@@ -638,7 +638,7 @@ export default function LiveStreamPage() {
               {/* Waiting for stream */}
               {!videoReady && (
                 <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/80 gap-4">
-                  <div className="w-10 h-10 rounded-full border-2 border-[#E91E63] border-t-transparent animate-spin" />
+                  <div className="w-10 h-10 rounded-full border-2 border-[#8B0000] border-t-transparent animate-spin" />
                   <div className="text-center">
                     <p className="text-sm text-white/70 font-semibold mb-1">
                       {playbackError || (videoAvailable ? 'Live video is ready' : 'Waiting for live video…')}
@@ -654,13 +654,13 @@ export default function LiveStreamPage() {
                           setPlaybackError('Tap Play Live again or try another browser.')
                         })
                       }}
-                      className="px-4 py-2 rounded-full bg-[#E91E63] text-white text-xs font-bold disabled:opacity-40"
+                      className="px-4 py-2 rounded-full bg-[#8B0000] text-white text-xs font-bold disabled:opacity-40"
                     >
                       Play Live
                     </button>
                   </div>
                   {session?.image && (
-                    <img src={session.image} alt={session.name} className="w-20 h-20 rounded-full object-cover border-4 border-[#E91E63]/40" />
+                    <img src={session.image} alt={session.name} className="w-20 h-20 rounded-full object-cover border-4 border-[#FFD700]/40" />
                   )}
                 </div>
               )}
@@ -748,7 +748,7 @@ export default function LiveStreamPage() {
                 </button>
               ))}
             </div>
-            <button onClick={() => setShowGifts(v => !v)} className="flex items-center gap-1 bg-gradient-to-r from-[#8B0000] to-[#E91E63] px-3 py-1.5 rounded-full">
+            <button onClick={() => setShowGifts(v => !v)} className="flex items-center gap-1 bg-gradient-to-r from-[#8B0000] to-[#a00000] px-3 py-1.5 rounded-full">
               <Gift size={12} className="text-white" />
               <span className="text-[11px] font-bold text-white">Gift</span>
             </button>
@@ -851,7 +851,7 @@ export default function LiveStreamPage() {
             <button
               onClick={sendChat}
               disabled={!chatInput.trim() || sending || !user}
-              className="text-[#8B0000] hover:text-[#E91E63] disabled:opacity-30 transition-colors"
+              className="text-[#8B0000] hover:text-[#FFD700] disabled:opacity-30 transition-colors"
             >
               <Send size={13} />
             </button>
