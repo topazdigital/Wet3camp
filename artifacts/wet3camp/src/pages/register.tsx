@@ -689,7 +689,7 @@ export default function RegisterPage() {
             <p className="text-sm text-text-muted mb-6">Choose how you'd like to use the platform</p>
             <div className="grid grid-cols-2 gap-4">
               {[
-                { r:'client', icon:'👤', title:"I'm a Client", desc:'Browse and connect with escorts', perks:['Access all profiles','Private messaging','Discreet billing','Rate escorts'], color:'#2196F3' },
+                { r:'client', icon:'👤', title:"I'm a Client", desc:'Browse and connect with escorts', perks:['Access all profiles','Private messaging','Discreet billing','Rate escorts'], color:'#FFD700' },
                 { r:'escort', icon:'⭐', title:"I'm an Escort", desc:'Create and manage your profile', perks:['Free Standard profile','Set your own rates and services','Keep your details up to date','Optional paid visibility upgrades'], color:'#8B0000' },
               ].map(({ r, icon, title, desc, perks, color }) => (
                 <button key={r} onClick={() => setRole(r as 'client'|'escort')} className={`p-5 rounded-2xl border-2 text-left transition-all ${role === r ? 'border-[#8B0000] bg-[#8B0000]/10' : 'border-color bg-card-bg hover:border-[#8B0000]/40'}`}>
@@ -825,8 +825,8 @@ export default function RegisterPage() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className={labelCls} style={{margin:0}}>Location *</label>
-                  <button type="button" onClick={detectLocation} disabled={geoLoading} className="flex items-center gap-1 text-[10px] text-[#2196F3] hover:underline disabled:opacity-50">
-                    {geoLoading ? <div className="w-2.5 h-2.5 border border-[#2196F3]/40 border-t-[#2196F3] rounded-full animate-spin" /> : <Navigation size={10} />}
+                  <button type="button" onClick={detectLocation} disabled={geoLoading} className="flex items-center gap-1 text-[10px] text-[#FFD700] hover:underline disabled:opacity-50">
+                    {geoLoading ? <div className="w-2.5 h-2.5 border border-[#FFD700]/40 border-t-[#FFD700] rounded-full animate-spin" /> : <Navigation size={10} />}
                     {geoLoading ? 'Detecting…' : 'Detect my location'}
                   </button>
                 </div>
@@ -943,7 +943,7 @@ export default function RegisterPage() {
                 ) : (
                   <p className="text-center text-xs text-text-muted mb-4">
                     {otpTimer > 0 ? `Resend in ${otpTimer}s` : (
-                      <button onClick={sendOtp} className="text-[#2196F3] hover:underline flex items-center gap-1 mx-auto">
+                      <button onClick={sendOtp} className="text-[#FFD700] hover:underline flex items-center gap-1 mx-auto">
                         <RefreshCw size={11} /> Resend OTP
                       </button>
                     )}
@@ -977,8 +977,8 @@ export default function RegisterPage() {
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className={labelCls} style={{ margin: 0 }}>City and Area *</label>
-                  <button type="button" onClick={detectLocation} disabled={geoLoading} className="flex items-center gap-1 text-[10px] text-[#2196F3] hover:underline disabled:opacity-50">
-                    {geoLoading ? <div className="w-2.5 h-2.5 border border-[#2196F3]/40 border-t-[#2196F3] rounded-full animate-spin" /> : <Navigation size={10} />}
+                  <button type="button" onClick={detectLocation} disabled={geoLoading} className="flex items-center gap-1 text-[10px] text-[#FFD700] hover:underline disabled:opacity-50">
+                    {geoLoading ? <div className="w-2.5 h-2.5 border border-[#FFD700]/40 border-t-[#FFD700] rounded-full animate-spin" /> : <Navigation size={10} />}
                     {geoLoading ? 'Detecting…' : 'Detect my location'}
                   </button>
                 </div>
