@@ -56,12 +56,12 @@ export default function FAQsPage() {
       <Sidebar/>
       <div className="flex-1 w-full overflow-x-hidden lg:pb-0 pb-24 min-w-0">
         <Header/>
-        <div className="w-full relative py-8 px-5 sm:px-12 border-b border-color text-center" style={{background:'linear-gradient(135deg,#2196F320,#8B000015)'}}>
+        <div className="w-full relative py-8 px-5 sm:px-12 border-b border-color text-center" style={{background:'linear-gradient(135deg,#FFD70012,#8B000025)'}}>
           <h1 className="text-3xl font-black text-text-light mb-2">Frequently Asked Questions</h1>
           <p className="text-sm text-text-muted mb-5">Find quick answers to common questions about Wet3 Camp</p>
           <div className="max-w-sm mx-auto relative">
             <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none"/>
-            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search questions…" className="w-full pl-9 pr-4 py-3 bg-card-bg border border-color rounded-2xl text-sm text-text-light placeholder-text-muted focus:outline-none focus:border-[#2196F3] transition-all"/>
+            <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search questions…" className="w-full pl-9 pr-4 py-3 bg-card-bg border border-color rounded-2xl text-sm text-text-light placeholder-text-muted focus:outline-none focus:border-[#FFD700] transition-all"/>
           </div>
         </div>
 
@@ -88,7 +88,7 @@ export default function FAQsPage() {
                 return (
                   <div key={cat.cat} className="bg-card-bg border border-color rounded-2xl overflow-hidden">
                     <button onClick={()=>setOpenCat(openCat===cat.cat?null:cat.cat)} className="w-full flex items-center gap-3 px-5 py-4 text-left">
-                      <div className="w-8 h-8 rounded-xl bg-[#2196F3]/20 flex items-center justify-center flex-shrink-0"><Icon size={15} className="text-[#2196F3]"/></div>
+                      <div className="w-8 h-8 rounded-xl bg-[#FFD700]/10 flex items-center justify-center flex-shrink-0"><Icon size={15} className="text-[#FFD700]"/></div>
                       <span className="flex-1 font-bold text-text-light text-sm">{cat.cat}</span>
                       <span className="text-[10px] text-text-muted mr-2">{cat.faqs.length} questions</span>
                       <ChevronDown size={16} className={`text-text-muted transition-transform ${openCat===cat.cat?'rotate-180':''}`}/>
@@ -116,7 +116,7 @@ export default function FAQsPage() {
             <Lock size={24} className="text-text-muted mx-auto mb-2"/>
             <p className="font-bold text-text-light text-sm mb-1">Didn't find your answer?</p>
             <p className="text-xs text-text-muted mb-4">Our support team is available 24/7 to help you with any questions.</p>
-            <a href="/contact" className="inline-flex items-center gap-2 px-6 py-3 bg-[#2196F3] text-white font-bold text-xs rounded-xl hover:bg-[#1976D2] transition-all">Contact Support</a>
+            <a href="/contact" className="inline-flex items-center gap-2 px-6 py-3 bg-[#8B0000] text-white font-bold text-xs rounded-xl hover:bg-[#a00000] transition-all">Contact Support</a>
           </div>
         </div>
       </div>
