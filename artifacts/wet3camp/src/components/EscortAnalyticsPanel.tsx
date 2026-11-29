@@ -71,7 +71,13 @@ export default function EscortAnalyticsPanel() {
   const [range, setRange] = useState<Range>('30d')
   const params = { range }
   const { data, isLoading, isError, refetch, isFetching } = useGetEscortProfileAnalytics(params, {
-    query: { queryKey: getGetEscortProfileAnalyticsQueryKey(params) },
+    query: {
+      queryKey: getGetEscortProfileAnalyticsQueryKey(params),
+      staleTime: 0,
+      refetchOnMount: true,
+      refetchOnWindowFocus: true,
+      refetchInterval: 15000,
+    },
   })
 
   const allTotals = data?.totals
