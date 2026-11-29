@@ -3,7 +3,7 @@ import Header from '@/components/Header'
 import Sidebar from '@/components/Sidebar'
 import FeaturedCarousel from '@/components/FeaturedCarousel'
 import InfiniteEscortGrid from '@/components/InfiniteEscortGrid'
-import { Users, MapPin, ShieldCheck, Flame, Video, Hotel, Plane, ShoppingBag, Calendar, Newspaper, Navigation, Radio } from 'lucide-react'
+import { Users, MapPin, ShieldCheck, Flame, Video, Hotel, Plane, ShoppingBag, Calendar, Newspaper, Navigation, Radio, Sparkles, Crown, Gem, Star, CheckCircle2 } from 'lucide-react'
 import { Link } from 'wouter'
 import { CITIES } from '@/data/escorts'
 import { useSEO } from '@/lib/useSEO'
@@ -13,20 +13,20 @@ import { PreviewStories } from '@/components/LivePreviews'
 import { readNavigationPageState, writeNavigationPageState } from '@/lib/navigation-state'
 
 const TIER_CATEGORIES = [
-  { label: 'All',       value: 'all',       icon: '✨' },
-  { label: 'Elite',     value: 'Elite',     icon: '👑' },
-  { label: 'VIP',       value: 'VIP',       icon: '💎' },
-  { label: 'Premium',   value: 'Premium',   icon: '⭐' },
-  { label: 'Available', value: 'available', icon: '🟢' },
+  { label: 'All',       value: 'all',       icon: Sparkles },
+  { label: 'Elite',     value: 'Elite',     icon: Crown },
+  { label: 'VIP',       value: 'VIP',       icon: Gem },
+  { label: 'Premium',   value: 'Premium',   icon: Star },
+  { label: 'Available', value: 'available', icon: CheckCircle2 },
 ]
 
 const QUICK_LINKS = [
-  { icon: Video,       label: 'Live',   href: '/live',   color: '#E91E63' },
-  { icon: Newspaper,   label: 'Feeds',  href: '/feeds',  color: '#2196F3' },
-  { icon: Hotel,       label: 'Rooms',  href: '/rooms',  color: '#FF9800' },
-  { icon: Plane,       label: 'Tours',  href: '/tours',  color: '#9C27B0' },
-  { icon: ShoppingBag, label: 'Shop',   href: '/shop',   color: '#00BCD4' },
-  { icon: Calendar,    label: 'Events', href: '/events', color: '#4CAF50' },
+  { icon: Video,       label: 'Live',   href: '/live',   color: '#FFD700' },
+  { icon: Newspaper,   label: 'Feeds',  href: '/feeds',  color: '#FFD700' },
+  { icon: Hotel,       label: 'Rooms',  href: '/rooms',  color: '#FFD700' },
+  { icon: Plane,       label: 'Tours',  href: '/tours',  color: '#FFD700' },
+  { icon: ShoppingBag, label: 'Shop',   href: '/shop',   color: '#FFD700' },
+  { icon: Calendar,    label: 'Events', href: '/events', color: '#FFD700' },
 ]
 
 type HomeNavigationState = {
@@ -97,8 +97,8 @@ function TrendingLive() {
       {/* Header */}
       <div className="flex items-center gap-2 mb-3">
         <div className="flex items-center gap-1.5">
-          <div className="w-2 h-2 bg-[#E91E63] rounded-full animate-pulse" />
-          <Radio size={13} className="text-[#E91E63]" />
+          <div className="w-2 h-2 bg-[#8B0000] rounded-full animate-pulse" />
+          <Radio size={13} className="text-[#FFD700]" />
           <span className="text-xs font-bold text-text-light">Live Now</span>
         </div>
         <span className="text-[10px] text-text-muted">{sessions.length} streaming</span>
@@ -139,13 +139,13 @@ function TrendingLive() {
                 </div>
               </div>
               {/* LIVE badge pinned at bottom of circle */}
-              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-[#E91E63] px-2 py-0.5 rounded-full border border-dark-bg">
+              <div className="absolute -bottom-1 left-1/2 -translate-x-1/2 flex items-center gap-0.5 bg-[#8B0000] px-2 py-0.5 rounded-full border border-dark-bg">
                 <span className="w-1 h-1 rounded-full bg-white animate-pulse" />
                 <span className="text-[8px] font-black text-white leading-none tracking-wide">LIVE</span>
               </div>
             </div>
             {/* Name */}
-            <p className="text-[11px] text-text-light text-center max-w-[80px] truncate font-semibold group-hover:text-[#E91E63] transition-colors leading-tight mt-1">
+            <p className="text-[11px] text-text-light text-center max-w-[80px] truncate font-semibold group-hover:text-[#FFD700] transition-colors leading-tight mt-1">
               {s.name.split(' ')[0]}
             </p>
             {/* Viewer count */}
@@ -158,7 +158,7 @@ function TrendingLive() {
 
         {/* See all bubble */}
         <Link href="/live" className="flex-shrink-0 flex flex-col items-center gap-1.5 group">
-          <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full border-2 border-dashed border-[#8B0000]/40 flex items-center justify-center hover:border-[#E91E63]/60 transition-colors bg-card-bg">
+          <div className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full border-2 border-dashed border-[#8B0000]/40 flex items-center justify-center hover:border-[#FFD700]/60 transition-colors bg-card-bg">
             <span className="text-2xl group-hover:scale-110 transition-transform">🎬</span>
           </div>
           <p className="text-[11px] text-text-muted font-semibold">See all</p>
@@ -258,7 +258,7 @@ export default function Home() {
   const cityChips = popularCities.map(city => ({
     label: city,
     value: city,
-    icon: '📍',
+    icon: MapPin,
   }))
   const allCategories = [...TIER_CATEGORIES, ...cityChips]
 
@@ -288,10 +288,10 @@ export default function Home() {
 
             {/* Location indicator */}
             <div className="ml-auto flex items-center gap-1.5 flex-shrink-0">
-              {geoState === 'loading' && <div className="w-3 h-3 border border-[#2196F3]/40 border-t-[#2196F3] rounded-full animate-spin" />}
+              {geoState === 'loading' && <div className="w-3 h-3 border border-[#FFD700]/40 border-t-[#FFD700] rounded-full animate-spin" />}
               {geoState === 'done' && <div className="w-2 h-2 bg-[#28a745] rounded-full" />}
               {geoState === 'idle' && (
-                <button onClick={() => setGeoState('loading')} className="flex items-center gap-1 text-[10px] text-[#2196F3] hover:underline">
+                <button onClick={() => setGeoState('loading')} className="flex items-center gap-1 text-[10px] text-[#FFD700] hover:underline">
                   <Navigation size={10} /> Detect location
                 </button>
               )}
@@ -345,20 +345,23 @@ export default function Home() {
           {/* Category Chips — tier filters + real cities from DB */}
           <div className="px-3 sm:px-5 py-2.5 border-b border-color">
             <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5">
-              {allCategories.map(cat => (
-                <button
-                  key={cat.value}
-                  onClick={() => { setActiveCategory(cat.value); setActiveService('') }}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${
-                    activeCategory === cat.value && !activeService
-                      ? 'bg-[#8B0000] text-white shadow-md shadow-[#8B0000]/30'
-                      : 'bg-card-bg border border-color text-text-muted hover:border-text-muted hover:text-text-light'
-                  }`}
-                >
-                  <span>{cat.icon}</span>
-                  {cat.label}
-                </button>
-              ))}
+              {allCategories.map(cat => {
+                const CategoryIcon = cat.icon
+                return (
+                  <button
+                    key={cat.value}
+                    onClick={() => { setActiveCategory(cat.value); setActiveService('') }}
+                    className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold flex-shrink-0 transition-all ${
+                      activeCategory === cat.value && !activeService
+                        ? 'bg-[#8B0000] text-white shadow-md shadow-[#8B0000]/30'
+                        : 'bg-card-bg border border-color text-text-muted hover:border-text-muted hover:text-text-light'
+                    }`}
+                  >
+                    <CategoryIcon size={13} className="text-[#FFD700]" />
+                    {cat.label}
+                  </button>
+                )
+              })}
             </div>
           </div>
 
