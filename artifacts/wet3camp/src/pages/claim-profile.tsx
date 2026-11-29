@@ -188,7 +188,7 @@ export default function ClaimProfile() {
                 Back to browsing
               </button>
             ) : alreadyClaimed ? (
-              <p className="p-3 text-sm text-amber-300 bg-amber-400/10 border border-amber-400/20 rounded-xl">
+              <p className="p-3 text-sm text-[#FFD700] bg-[#FFD700]/10 border border-[#FFD700]/20 rounded-xl">
                 This profile has already been claimed. Please contact support if you believe it belongs to you.
               </p>
             ) : (
@@ -398,12 +398,12 @@ export default function ClaimProfile() {
   }
 
   const statusColor: Record<string, string> = {
-    pending:  '#FF9800',
+    pending:  '#FFD700',
     approved: '#28a745',
     rejected: '#8B0000',
   }
   const statusIcon = {
-    pending:  <Clock size={36} className="text-[#FF9800]" />,
+    pending:  <Clock size={36} className="text-[#FFD700]" />,
     approved: <CheckCircle2 size={36} className="text-[#28a745]" />,
     rejected: <XCircle size={36} className="text-[#8B0000]" />,
   }
@@ -440,8 +440,8 @@ export default function ClaimProfile() {
 
           {/* Already claimed notice */}
           {escort?.user_id && (
-            <div className="p-4 bg-[#FF980010] border border-[#FF980030] rounded-xl mb-6 text-sm text-text-muted">
-              <AlertTriangle size={16} className="inline text-[#FF9800] mr-2" />
+            <div className="p-4 bg-[#FFD70010] border border-[#FFD70030] rounded-xl mb-6 text-sm text-text-muted">
+              <AlertTriangle size={16} className="inline text-[#FFD700] mr-2" />
               This profile has already been claimed by its owner. If you believe this is your profile and was claimed incorrectly, please contact admin.
             </div>
           )}
@@ -449,7 +449,7 @@ export default function ClaimProfile() {
           {/* STEP: Existing status */}
           {step === 'status' && !escort?.user_id && (
             <div className="text-center py-8">
-              {statusIcon[existingStatus as keyof typeof statusIcon] || <Clock size={36} className="text-[#FF9800] mx-auto" />}
+              {statusIcon[existingStatus as keyof typeof statusIcon] || <Clock size={36} className="text-[#FFD700] mx-auto" />}
               <h2 className="text-lg font-bold text-text-light mt-4 mb-2">
                 Claim {existingStatus === 'pending' ? 'Under Review' : existingStatus === 'approved' ? 'Approved!' : 'Rejected'}
               </h2>
@@ -567,7 +567,7 @@ export default function ClaimProfile() {
                 </button>}
               </div>
               {claimMethods && !claimMethods.email && !claimMethods.video && !(claimMethods.sms && hasPhone) && (
-                <p className="mb-4 rounded-xl border border-amber-400/20 bg-amber-400/10 p-3 text-xs text-amber-200">
+                <p className="mb-4 rounded-xl border border-[#FFD700]/20 bg-[#FFD700]/10 p-3 text-xs text-[#FFD700]">
                   No claim verification methods are ready. Please contact support.
                 </p>
               )}
@@ -796,7 +796,7 @@ export default function ClaimProfile() {
           {/* STEP: Submitted */}
           {step === 'submitted' && (
             <div className="text-center py-8">
-              <Clock size={48} className="text-[#FF9800] mx-auto mb-4" />
+              <Clock size={48} className="text-[#FFD700] mx-auto mb-4" />
               <h2 className="text-xl font-bold text-text-light mb-2">Claim Submitted!</h2>
               <p className="text-sm text-text-muted mb-6 max-w-sm mx-auto">
                 {mergeTarget
