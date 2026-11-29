@@ -11,7 +11,7 @@ const NAV_SECTIONS: { title: string; items: SidebarItem[] }[] = [
     title: 'Main',
     items: [
       { icon: Home,          label: 'Home',            href: '/' },
-      { icon: Radio,         label: 'Live',            href: '/live',    badge: 'LIVE', badgeColor: '#E91E63' },
+      { icon: Radio,         label: 'Live',            href: '/live',    badge: 'LIVE', badgeColor: '#8B0000' },
       { icon: Newspaper,     label: 'Feeds',           href: '/feeds' },
       { icon: MessageSquare,  label: 'Messages',        href: '/messages' },
       { icon: Heart,         label: 'My Favorites',    href: '/favorites' },
