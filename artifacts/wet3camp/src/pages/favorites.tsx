@@ -8,7 +8,7 @@ import { useAllEscorts } from '@/hooks/useEscorts'
 import { getSlug } from '@/data/escorts'
 
 const tierStyle: Record<string,{bg:string,text:string,label:string}> = {
-  elite:    { bg:'#8B000020', text:'#FF6B6B',  label:'ELITE'    },
+  elite:    { bg:'#8B000020', text:'#FFD700',  label:'ELITE'    },
   vip:      { bg:'#B8860B20', text:'#B8860B',  label:'VIP'      },
   premium:  { bg:'#FFD70020', text:'#FFD700',  label:'PREMIUM'  },
   standard: { bg:'#55555520', text:'#888',     label:'STANDARD' },
@@ -77,7 +77,7 @@ export default function FavoritesPage() {
                         onClick={() => toggleFavorite(String(e.id))}
                         className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-black/40 flex items-center justify-center hover:bg-black/60 transition-colors"
                       >
-                        <Heart size={12} className="fill-[#E91E63] text-[#E91E63]"/>
+                        <Heart size={12} className="fill-[#FFD700] text-[#FFD700]"/>
                       </button>
                     </div>
                     <div className="p-2.5">
