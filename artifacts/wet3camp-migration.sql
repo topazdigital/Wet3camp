@@ -249,6 +249,63 @@ CREATE TABLE IF NOT EXISTS `bookings` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- =============================================================================
+-- Escort availability calendar
+-- =============================================================================
+CREATE TABLE IF NOT EXISTS `escort_weekly_availability` (
+  `id`          int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `escort_id`   int(10) UNSIGNED NOT NULL,
+  `weekday`     tinyint(1) UNSIGNED NOT NULL,
+  `start_time`  time NOT NULL,
+  `end_time`    time NOT NULL,
+  `created_at`  datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at`  datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_escort_weekday` (`escort_id`, `weekday`),
+  KEY `idx_availability_escort` (`escort_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `escort_availability_exceptions` (
+  `id`             int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `escort_id`      int(10) UNSIGNED NOT NULL,
+  `exception_date` date NOT NULL,
+  `is_available`   tinyint(1) NOT NULL DEFAULT 0,
+  `start_time`     time DEFAULT NULL,
+  `end_time`       time DEFAULT NULL,
+  `created_at`     datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at`     datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_escort_exception_date` (`escort_id`, `exception_date`),
+  KEY `idx_exception_date` (`exception_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `saved_searches` (
+  `id`             int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id`        int(10) UNSIGNED NOT NULL,
+  `name`           varchar(100) NOT NULL,
+  `search_term`    varchar(160) DEFAULT NULL,
+  `city`           varchar(100) DEFAULT NULL,
+  `area`           varchar(100) DEFAULT NULL,
+  `tier`           varchar(30) DEFAULT NULL,
+  `service`        varchar(100) DEFAULT NULL,
+  `available_only` tinyint(1) NOT NULL DEFAULT 0,
+  `is_active`      tinyint(1) NOT NULL DEFAULT 1,
+  `created_at`     datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at`     datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `idx_saved_search_user_active` (`user_id`, `is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `saved_search_matches` (
+  `id`               int(10) UNSIGNED NOT NULL AUTO_INCREMENT,
+  `saved_search_id`  int(10) UNSIGNED NOT NULL,
+  `escort_id`        int(10) UNSIGNED NOT NULL,
+  `created_at`       datetime NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_saved_search_match` (`saved_search_id`, `escort_id`),
+  KEY `idx_saved_match_escort` (`escort_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- =============================================================================
 -- 10. Create password_resets table
 -- =============================================================================
 CREATE TABLE IF NOT EXISTS `password_resets` (
