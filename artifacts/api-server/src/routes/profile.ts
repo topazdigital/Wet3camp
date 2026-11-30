@@ -4,6 +4,7 @@ import { getPool } from '../lib/db.js'
 import { getEscortGalleryRows } from '../lib/escort-gallery.js'
 import { getMergedEscortIds } from '../lib/escort-merge.js'
 import { requireAuth, type AuthRequest } from '../middlewares/requireAuth.js'
+import { notifySavedSearchMatchesForEscort } from '../lib/saved-search-alerts.js'
 import { setEscortOnline } from '../lib/online-store.js'
 import { isDefaultEscortImage, normalizeEscortImage } from '../lib/escort-image.js'
 import { publishApprovedEscortToTelegram } from '../lib/telegram-channel.js'
@@ -184,6 +185,7 @@ router.patch('/profile/escort', requireAuth, async (req: AuthRequest, res) => {
     }
 
     if (updates.length) {
+      updates.push('updated_at = NOW()')
       params.push(escortId)
       await pool.query(`UPDATE escorts SET ${updates.join(', ')} WHERE id = ?`, params)
     }
@@ -203,6 +205,11 @@ router.patch('/profile/escort', requireAuth, async (req: AuthRequest, res) => {
     }
 
     if (available !== undefined) setEscortOnline(escortId, !!available)
+
+    if (updates.length || Array.isArray(languages) || Array.isArray(services)) {
+      await pool.query('UPDATE escorts SET updated_at = NOW() WHERE id = ?', [escortId]).catch(() => {})
+      void notifySavedSearchMatchesForEscort(escortId).catch(() => {})
+    }
 
     const [[row]] = await pool.query<any[]>('SELECT * FROM escorts WHERE id = ?', [escortId])
     const telegramPromotion = telegramPromoOptIn === true
