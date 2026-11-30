@@ -6,6 +6,7 @@ import { Link } from 'wouter'
 import { useFavorites } from '@/lib/favorites-context'
 import { useAllEscorts } from '@/hooks/useEscorts'
 import { getSlug } from '@/data/escorts'
+import CompareControl from '@/components/CompareControl'
 
 const tierStyle: Record<string,{bg:string,text:string,label:string}> = {
   elite:    { bg:'#8B000020', text:'#FFD700',  label:'ELITE'    },
@@ -79,6 +80,7 @@ export default function FavoritesPage() {
                       >
                         <Heart size={12} className="fill-[#FFD700] text-[#FFD700]"/>
                       </button>
+                      <CompareControl escort={e} className="absolute bottom-2 right-11 z-10 h-7 w-7" />
                     </div>
                     <div className="p-2.5">
                       <Link href={`/@${getSlug(e.name)}`}>
