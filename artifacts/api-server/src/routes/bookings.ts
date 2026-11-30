@@ -2,6 +2,7 @@ import { Router } from 'express'
 import { getPool } from '../lib/db.js'
 import { requireAuth, type AuthRequest } from '../middlewares/requireAuth.js'
 import { sendBookingNotification } from '../lib/mailer.js'
+import { isCalendarDate, nairobiToday, validateAvailableBooking } from '../lib/availability.js'
 
 const router = Router()
 
@@ -44,37 +45,66 @@ router.post('/bookings', requireAuth, async (req: AuthRequest, res) => {
   try {
     const { escortId, date, time, duration = 1, type = 'hourly', notes, location } = req.body as Record<string, any>
     if (!escortId || !date || !time) { res.status(400).json({ message: 'escortId, date and time are required' }); return }
+    const durationHours = Number(duration)
+    if (!isCalendarDate(date) || date < nairobiToday() || !Number.isInteger(durationHours) || durationHours < 1 || durationHours > 8) {
+      res.status(400).json({ message: 'Choose a valid date and a duration from 1 to 8 hours.' }); return
+    }
+    if (!['hourly', 'overnight', 'video'].includes(String(type))) {
+      res.status(400).json({ message: 'Choose a supported appointment type.' }); return
+    }
 
     const pool = getPool()
     if (!pool) { res.status(503).json({ message: 'Database not configured', code: 'NO_DB' }); return }
 
-    const [[escort]] = await pool.query<any[]>('SELECT id, price_hourly, price_overnight, price_video FROM escorts WHERE id = ?', [escortId])
-    if (!escort) { res.status(404).json({ message: 'Escort not found' }); return }
+    const booking = await pool.transaction(async query => {
+      const [[escort]] = await query('SELECT id, user_id, name, email, price_hourly, price_overnight, price_video, price_incall FROM escorts WHERE id = ? AND is_active = 1 FOR UPDATE', [escortId])
+      if (!escort) return { error: 'not_found' as const }
+      if (String(escort.user_id) === String(req.userId)) return { error: 'self_booking' as const }
+      if (req.userRole !== 'user') return { error: 'client_only' as const }
+      const available = await validateAvailableBooking(query, escortId, date, time, durationHours)
+      if (!available) return { error: 'slot_unavailable' as const }
 
-    const priceMap: Record<string, number> = { hourly: escort.price_hourly * duration, overnight: escort.price_overnight, video: escort.price_video }
-    const amount = priceMap[type] ?? escort.price_hourly
+      const priceMap: Record<string, number> = {
+        hourly: Number(escort.price_incall || escort.price_hourly || 0) * durationHours,
+        overnight: Number(escort.price_overnight || 0),
+        video: Number(escort.price_video || 0),
+      }
+      const amount = priceMap[type] ?? priceMap.hourly
 
-    const [result] = await pool.query<any>(
-      'INSERT INTO bookings (user_id, escort_id, booking_date, start_time, duration_hrs, type, amount, notes, location, status) VALUES (?,?,?,?,?,?,?,?,?,?)',
-      [req.userId, escortId, date, time, duration, type, amount, notes ?? null, location ?? null, 'pending']
-    )
+      await query(
+        'INSERT INTO bookings (user_id, escort_id, booking_date, start_time, duration_hrs, type, amount, notes, location, status) VALUES (?,?,?,?,?,?,?,?,?,?)',
+        [req.userId, escortId, date, time, durationHours, type, amount, notes ?? null, location ?? null, 'pending']
+      )
+      const [[created]] = await query(
+        "SELECT id FROM bookings WHERE user_id = ? AND escort_id = ? AND booking_date = ? AND start_time = ? AND status = 'pending' ORDER BY id DESC LIMIT 1",
+        [req.userId, escortId, date, time],
+      )
+      return { escort, amount, id: created?.id }
+    })
+
+    if ('error' in booking) {
+      if (booking.error === 'not_found') { res.status(404).json({ message: 'Active profile not found.' }); return }
+      if (booking.error === 'self_booking') { res.status(403).json({ message: 'You cannot request an appointment with your own profile.' }); return }
+      if (booking.error === 'client_only') { res.status(403).json({ message: 'Only client accounts can request appointments.' }); return }
+      res.status(409).json({ message: 'That time is no longer available. Please choose another open slot.' }); return
+    }
 
     const [[client]] = await pool.query<any[]>('SELECT name, email FROM users WHERE id = ?', [req.userId]).catch(() => [[null]])
     sendBookingNotification({
-      escortName:  escort.name,
-      escortEmail: escort.email ?? null,
+      escortName:  booking.escort.name,
+      escortEmail: booking.escort.email ?? null,
       clientName:  client?.name ?? 'Client',
       clientEmail: client?.email ?? '',
       date,
       time,
-      duration,
+      duration: durationHours,
       type,
-      amount,
+      amount: booking.amount,
       location:    location ?? null,
       notes:       notes ?? null,
     }).catch(() => {})
 
-    res.status(201).json({ id: (result as any).insertId, escortId: String(escortId), date, time, duration, type, amount, status: 'pending' })
+    res.status(201).json({ id: booking.id, escortId: String(escortId), date, time, duration: durationHours, type, amount: booking.amount, status: 'pending' })
   } catch {
     res.status(500).json({ message: 'Failed to create booking' })
   }
