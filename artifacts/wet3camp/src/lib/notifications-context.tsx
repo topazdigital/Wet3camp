@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, useCallback, useEffect, use
 import { useAuth } from './auth-context'
 import { getToken } from './api'
 
-export type NotifType = 'follow' | 'message' | 'featured' | 'booking' | 'system' | 'review' | 'live'
+export type NotifType = 'follow' | 'message' | 'featured' | 'booking' | 'system' | 'review' | 'live' | 'saved_search'
 
 export interface AppNotification {
   id: string
