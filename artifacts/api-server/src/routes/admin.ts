@@ -1,5 +1,6 @@
 import { Router } from 'express'
 import { getPool } from '../lib/db.js'
+import { notifySavedSearchMatchesForEscort } from '../lib/saved-search-alerts.js'
 import {
   ADMIN_ACCOUNT_CLEANUP_TABLES,
   deleteEscortProfileData,
@@ -644,7 +645,8 @@ async function approveAdminEscort(req: AuthRequest, res: any) {
       'SELECT e.name, u.email FROM escorts e LEFT JOIN users u ON u.id = e.user_id WHERE e.id = ? LIMIT 1',
       [req.params!.id]
     ).catch(() => [[null]])
-    await pool.query("UPDATE escorts SET verified = 1, is_active = 1, approval_status = 'approved' WHERE id = ?", [req.params!.id])
+    await pool.query("UPDATE escorts SET verified = 1, is_active = 1, approval_status = 'approved', updated_at = NOW() WHERE id = ?", [req.params!.id])
+    void notifySavedSearchMatchesForEscort(String(req.params!.id)).catch(() => {})
     if (escort?.email) sendEscortApprovedEmail(escort.name, escort.email).catch(() => {})
 
     // Telegram notification
@@ -684,7 +686,7 @@ router.post('/admin/escorts/bulk-approve', requireAuth, requireAdmin, async (req
          AND telegram_promo_opt_in = 1`,
     )
     const [result] = await pool.query<any>(
-      "UPDATE escorts SET verified = 1, is_active = 1, approval_status = 'approved' WHERE is_active = 0 AND verified = 0 AND COALESCE(approval_status, 'pending') = 'pending'"
+      "UPDATE escorts SET verified = 1, is_active = 1, approval_status = 'approved', updated_at = NOW() WHERE is_active = 0 AND verified = 0 AND COALESCE(approval_status, 'pending') = 'pending'"
     )
     const affected = (result as any).affectedRows ?? 0
     const promotions = []
@@ -938,8 +940,10 @@ async function updateAdminEscort(req: AuthRequest, res: any) {
     if (price_outcall_overnight !== undefined) { fields.push('price_outcall_overnight = ?'); vals.push(parseInt(price_outcall_overnight) || 0) }
     if (price_video             !== undefined) { fields.push('price_video = ?');             vals.push(parseInt(price_video) || 0) }
     if (fields.length === 0) { res.status(400).json({ message: 'No fields to update' }); return }
+    fields.push('updated_at = NOW()')
     vals.push(req.params!.id)
     await pool.query(`UPDATE escorts SET ${fields.join(', ')} WHERE id = ?`, vals)
+    void notifySavedSearchMatchesForEscort(String(req.params!.id)).catch(() => {})
     const [[escort]] = await pool.query<any[]>('SELECT * FROM escorts WHERE id = ?', [req.params!.id])
     res.json({ ...escort, id: String(escort.id) })
   } catch (err: any) {
