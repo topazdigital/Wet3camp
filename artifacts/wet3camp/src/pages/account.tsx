@@ -326,6 +326,7 @@ export default function Account() {
                   </div>
                   <div className="space-y-2">
                     <QuickLink href="/favorites" icon={Heart} title="Saved profiles" detail="Return to your shortlist" testId="link-favorites" />
+                    <QuickLink href="/saved-searches" icon={Bell} title="Saved searches" detail="Manage alerts for matching profiles" testId="link-saved-searches" />
                     <QuickLink href="/messages" icon={MessageCircle} title="Messages" detail="Pick up a conversation" testId="link-messages" />
                     <button onClick={() => setTab('rooms')} className="flex w-full items-center gap-3 rounded-xl border border-[#ffffff0d] bg-[#ffffff06] px-3.5 py-3 text-left transition hover:border-[#FFD70055] hover:bg-[#ffffff0a]" data-testid="button-room-requests">
                       <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#FFD70017] text-[#FFD700]"><BedDouble size={16} /></span>
