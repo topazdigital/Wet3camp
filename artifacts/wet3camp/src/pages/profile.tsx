@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'
-import { Heart, Share2, MessageCircle, MessageSquare, MapPin, Star, Check, X, CheckCircle2, ChevronLeft, Flame, Shield, Eye, Ruler, UserPlus, UserCheck, Users, Phone, Flag } from 'lucide-react'
+import { Heart, Share2, MessageCircle, MessageSquare, MapPin, Star, Check, X, CheckCircle2, ChevronLeft, Flame, Shield, Eye, Ruler, UserPlus, UserCheck, Users, Phone, Flag, CalendarDays } from 'lucide-react'
 import Sidebar from '@/components/Sidebar'
 import Header from '@/components/Header'
 import { proxyImg } from '@/lib/proxyImg'
@@ -13,6 +13,7 @@ import type { ApiEscort } from '@/lib/api'
 import { getSlug } from '@/data/escorts'
 import { trackProfileEvent } from '@/lib/profile-analytics'
 import ProfileAreaMap from '@/components/ProfileAreaMap'
+import AvailabilityBookingModal from '@/components/AvailabilityBookingModal'
 
 const TIER_STYLE: Record<string, { bg: string; text: string; label: string }> = {
   Elite:    { bg: '#8B0000',  text: '#fff', label: '★ ELITE'   },
@@ -161,6 +162,7 @@ export default function ProfilePage() {
   const [reportDetails, setReportDetails] = useState('')
   const [reportSending, setReportSending] = useState(false)
   const [reportDone, setReportDone] = useState(false)
+  const [bookingOpen, setBookingOpen] = useState(false)
   const tier = TIER_STYLE[(escort?.tier as string)] ?? TIER_STYLE.Standard
   const following = isFollowing(escort?.id ?? '')
   const [claimSent] = useState(false)
@@ -506,6 +508,16 @@ export default function ProfilePage() {
                     <MessageCircle size={14} /> Message {escort.name.split(' ')[0]}
                   </Link>
                 )}
+                {!isOwnProfile && user?.role === 'client' && (
+                  <button type="button" onClick={() => setBookingOpen(true)} className="w-full py-2.5 bg-[#8B0000] text-white font-bold rounded-xl transition-all hover:bg-[#a00000] flex items-center justify-center gap-2 text-sm">
+                    <CalendarDays size={14} /> Request an appointment
+                  </button>
+                )}
+                {!isOwnProfile && !isLoggedIn && (
+                  <Link href={`/login?redirect=/@${getSlug(escort.name)}`} className="w-full py-2.5 bg-[#8B0000] text-white font-bold rounded-xl transition-all hover:bg-[#a00000] flex items-center justify-center gap-2 text-sm">
+                    <CalendarDays size={14} /> Sign in to request a time
+                  </Link>
+                )}
                 {!isOwnProfile && !isLoggedIn && (
                   <Link href={`/login?redirect=/@${getSlug(escort.name)}`} className="w-full py-3 bg-gradient-to-r from-[#8B0000] to-[#a00000] text-white font-black rounded-xl transition-all flex items-center justify-center gap-2 text-sm">
                     <MessageCircle size={14} /> Message {escort.name.split(' ')[0]}
@@ -682,6 +694,11 @@ export default function ProfilePage() {
                         {isLoggedIn && (
                           <>
                             <Link href={`/messages?to=${escort.id}`} onClick={() => trackProfileEvent(escort.id, 'platform_message_click')} className="w-full py-2.5 bg-card-bg border border-color text-text-light font-semibold rounded-xl transition-all hover:border-[#FFD700]/50 flex items-center justify-center gap-2 text-sm"><MessageCircle size={14} /> Send Platform Message</Link>
+                            {user?.role === 'client' && (
+                              <button type="button" onClick={() => setBookingOpen(true)} className="w-full py-2.5 bg-[#8B0000] text-white font-bold rounded-xl transition-all hover:bg-[#a00000] flex items-center justify-center gap-2 text-sm">
+                                <CalendarDays size={14} /> Request an appointment
+                              </button>
+                            )}
                             <button onClick={() => toggleFollow(escort.id)} className={`w-full py-2.5 border rounded-xl font-medium text-sm transition-all flex items-center justify-center gap-2 ${following ? 'bg-[#8B0000]/10 border-[#8B0000]/40 text-[#8B0000]' : 'bg-dark-bg border-color text-text-muted hover:border-text-muted'}`}>
                               {following ? <><UserCheck size={13} /> Following</> : <><Users size={13} /> Follow {escort.name.split(' ')[0]}</>}
                             </button>
@@ -782,6 +799,10 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
+      )}
+
+      {bookingOpen && escort && !isOwnProfile && user?.role === 'client' && (
+        <AvailabilityBookingModal escortId={escort.id} escortName={escort.name} onClose={() => setBookingOpen(false)} />
       )}
 
     </div>
