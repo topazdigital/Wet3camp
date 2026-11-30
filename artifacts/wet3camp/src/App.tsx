@@ -7,6 +7,8 @@ import { FollowProvider } from "@/lib/follow-context"
 import { NotificationsProvider } from "@/lib/notifications-context";
 import { BookingsProvider } from "@/lib/bookings-context"
 import { FavoritesProvider } from "@/lib/favorites-context";
+import { ProfileComparisonProvider } from "@/lib/profile-comparison-context";
+import ComparisonTray from "@/components/ComparisonTray";
 import BottomNav from "@/components/BottomNav";
 import SupportChatWidget from "@/components/SupportChatWidget";
 import { ImpersonationBanner } from "@/pages/view-as";
@@ -52,6 +54,8 @@ const TelegramContinue = lazy(() => import("@/pages/telegram-continue"))
 const Account         = lazy(() => import("@/pages/account"))
 const ChooseRole      = lazy(() => import("@/pages/choose-role"))
 const SearchPage      = lazy(() => import("@/pages/search"))
+const SavedSearches   = lazy(() => import("@/pages/saved-searches"))
+const CompareProfiles = lazy(() => import("@/pages/compare"))
 const TierBenefits    = lazy(() => import("@/pages/tier-benefits"))
 const TierUpgrade     = lazy(() => import("@/pages/tier-upgrade"))
 const ClaimProfile    = lazy(() => import("@/pages/claim-profile"))
@@ -154,6 +158,8 @@ function Router() {
         <Route path="/auth/callback" component={AuthCallback} />
         <Route path="/auth/telegram/continue" component={TelegramContinue} />
         <Route path="/search" component={SearchPage} />
+        <Route path="/saved-searches">{() => <ProtectedRoute component={SavedSearches} clientOnly />}</Route>
+        <Route path="/compare" component={CompareProfiles} />
         <Route path="/tier-benefits" component={TierBenefits} />
         <Route path="/tier-upgrade">{() => <ProtectedRoute component={TierUpgrade} escortOnly />}</Route>
         <Route path="/claim/:id" component={ClaimProfile} />
@@ -179,6 +185,7 @@ function App() {
             <BookingsProvider>
             <FavoritesProvider>
             <FollowProvider>
+            <ProfileComparisonProvider>
               <SidebarProvider>
                 <ImpersonationBanner />
                 <ScrollRestoration />
@@ -186,7 +193,9 @@ function App() {
                 <SupportChatWidget />
                 <Toaster theme="dark" richColors position="top-center" />
                 <BottomNav />
+                <ComparisonTray />
               </SidebarProvider>
+            </ProfileComparisonProvider>
             </FollowProvider>
             </FavoritesProvider>
           </BookingsProvider>
