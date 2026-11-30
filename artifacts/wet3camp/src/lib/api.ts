@@ -69,6 +69,20 @@ export interface ApiEscort {
   mergedRedirect?: boolean
 }
 
+export interface SavedSearch {
+  id: string | number
+  name: string
+  search_term: string | null
+  city: string | null
+  area: string | null
+  tier: string | null
+  service: string | null
+  available_only: boolean | number
+  is_active: boolean | number
+  created_at: string
+  updated_at: string
+}
+
 export interface ApiLocationArea {
   citySlug: string
   cityName: string
@@ -178,7 +192,7 @@ export interface LoungeMember {
 
 export const api = {
   escorts: {
-    list: (p?: { city?: string; area?: string; tier?: string; available?: string; featured?: boolean; paidFeaturedOnly?: boolean; unclaimedOnly?: boolean; sort?: string; limit?: number; offset?: number; service?: string; exactLocation?: boolean; claimedOnly?: boolean }) => {
+    list: (p?: { city?: string; area?: string; tier?: string; available?: string; featured?: boolean; paidFeaturedOnly?: boolean; unclaimedOnly?: boolean; sort?: string; limit?: number; offset?: number; service?: string; exactLocation?: boolean; claimedOnly?: boolean; q?: string }) => {
       const params = new URLSearchParams()
       if (p?.city)      params.set('city',      p.city)
       if (typeof p?.area === 'string' && (p.area || p.exactLocation)) params.set('area', p.area)
@@ -191,6 +205,7 @@ export const api = {
       if (p?.limit)     params.set('limit',     String(p.limit))
       if (p?.offset)    params.set('offset',    String(p.offset))
       if (p?.service)   params.set('service',   p.service)
+      if (p?.q)         params.set('q',         p.q)
       if (p?.exactLocation) params.set('exactLocation', '1')
       if (p?.claimedOnly) params.set('claimedOnly', '1')
       const qs = params.toString()
@@ -299,6 +314,35 @@ export const api = {
         method: 'PATCH',
         body: JSON.stringify({ status }),
       }),
+  },
+
+  availability: {
+    publicSlots: (escortId: string | number, from?: string, days = 14) => {
+      const params = new URLSearchParams({ days: String(days) })
+      if (from) params.set('from', from)
+      return req<{ timezone: string; days: { date: string; slots: string[] }[] }>(`/escorts/${encodeURIComponent(String(escortId))}/availability?${params}`)
+    },
+    mine: () => req<{
+      timezone: string
+      weekly: { weekday: number; start_time: string; end_time: string }[]
+      exceptions: { exception_date: string; is_available: number | boolean; start_time: string | null; end_time: string | null }[]
+    }>('/profile/escort/availability'),
+    saveWeekly: (weekly: { weekday: number; enabled: boolean; startTime: string; endTime: string }[]) =>
+      req('/profile/escort/availability', { method: 'PUT', body: JSON.stringify({ weekly }) }),
+    addException: (data: { date: string; isAvailable: boolean; startTime?: string; endTime?: string }) =>
+      req('/profile/escort/availability/exceptions', { method: 'POST', body: JSON.stringify(data) }),
+    removeException: (date: string) =>
+      req(`/profile/escort/availability/exceptions/${encodeURIComponent(date)}`, { method: 'DELETE' }),
+  },
+
+  savedSearches: {
+    list: () => req<SavedSearch[]>('/saved-searches'),
+    create: (data: Pick<SavedSearch, 'name' | 'search_term' | 'city' | 'area' | 'tier' | 'service' | 'available_only'>) =>
+      req<SavedSearch>('/saved-searches', { method: 'POST', body: JSON.stringify(data) }),
+    update: (id: string | number, data: Partial<Pick<SavedSearch, 'name' | 'is_active'>>) =>
+      req<SavedSearch>(`/saved-searches/${encodeURIComponent(String(id))}`, { method: 'PATCH', body: JSON.stringify(data) }),
+    remove: (id: string | number) =>
+      req(`/saved-searches/${encodeURIComponent(String(id))}`, { method: 'DELETE' }),
   },
 
   rooms: {
