@@ -3,6 +3,7 @@ import { logger } from "./lib/logger";
 import { getPool } from "./lib/db.js";
 import { seedOnlineFromDb } from "./lib/online-store.js";
 import { runMigrations } from "./lib/migrate.js";
+import { scanRecentSavedSearchMatches } from "./lib/saved-search-alerts.js";
 
 const rawPort = process.env["PORT"];
 
@@ -50,6 +51,11 @@ app.listen(port, (err) => {
       void expirePaidProfileTiers()
       const expirySweep = setInterval(() => void expirePaidProfileTiers(), 5 * 60 * 1000)
       expirySweep.unref()
+      const alertSweep = setInterval(() => {
+        void scanRecentSavedSearchMatches().catch(err => logger.warn({ err }, 'Saved-search alert check failed'))
+      }, 3 * 60 * 1000)
+      alertSweep.unref()
+      void scanRecentSavedSearchMatches().catch(err => logger.warn({ err }, 'Initial saved-search alert check failed'))
     })
     .catch(e => logger.warn({ err: e }, "Migration error (non-fatal)"))
 
