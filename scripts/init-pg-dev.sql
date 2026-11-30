@@ -598,3 +598,56 @@ CREATE TABLE IF NOT EXISTS lounge_direct_messages (
 CREATE INDEX IF NOT EXISTS idx_lounge_direct_messages_conversation ON lounge_direct_messages (conversation_id, id);
 CREATE INDEX IF NOT EXISTS idx_lounge_direct_messages_sender_created ON lounge_direct_messages (sender_id, created_at);
 CREATE INDEX IF NOT EXISTS idx_lounge_direct_messages_unread ON lounge_direct_messages (conversation_id, sender_id, read_at);
+
+-- Weekly appointment windows are stored in Africa/Nairobi local time.
+CREATE TABLE IF NOT EXISTS escort_weekly_availability (
+  id         SERIAL PRIMARY KEY,
+  escort_id  INTEGER NOT NULL,
+  weekday    SMALLINT NOT NULL CHECK (weekday BETWEEN 0 AND 6),
+  start_time TIME NOT NULL,
+  end_time   TIME NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_escort_weekday UNIQUE (escort_id, weekday),
+  CHECK (start_time < end_time)
+);
+CREATE INDEX IF NOT EXISTS idx_availability_escort ON escort_weekly_availability (escort_id);
+
+CREATE TABLE IF NOT EXISTS escort_availability_exceptions (
+  id             SERIAL PRIMARY KEY,
+  escort_id      INTEGER NOT NULL,
+  exception_date DATE NOT NULL,
+  is_available   SMALLINT NOT NULL DEFAULT 0,
+  start_time     TIME,
+  end_time       TIME,
+  created_at     TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at     TIMESTAMP NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_escort_exception_date UNIQUE (escort_id, exception_date),
+  CHECK (start_time IS NULL OR end_time IS NULL OR start_time < end_time)
+);
+CREATE INDEX IF NOT EXISTS idx_exception_date ON escort_availability_exceptions (exception_date);
+
+CREATE TABLE IF NOT EXISTS saved_searches (
+  id            SERIAL PRIMARY KEY,
+  user_id       INTEGER NOT NULL,
+  name          VARCHAR(100) NOT NULL,
+  search_term   VARCHAR(160),
+  city          VARCHAR(100),
+  area          VARCHAR(100),
+  tier          VARCHAR(30),
+  service       VARCHAR(100),
+  available_only SMALLINT NOT NULL DEFAULT 0,
+  is_active     SMALLINT NOT NULL DEFAULT 1,
+  created_at    TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMP NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_saved_search_user_active ON saved_searches (user_id, is_active);
+
+CREATE TABLE IF NOT EXISTS saved_search_matches (
+  id               SERIAL PRIMARY KEY,
+  saved_search_id  INTEGER NOT NULL,
+  escort_id        INTEGER NOT NULL,
+  created_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+  CONSTRAINT uq_saved_search_match UNIQUE (saved_search_id, escort_id)
+);
+CREATE INDEX IF NOT EXISTS idx_saved_match_escort ON saved_search_matches (escort_id);
