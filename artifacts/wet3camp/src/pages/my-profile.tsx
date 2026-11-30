@@ -10,8 +10,9 @@ import { useSEO } from '@/lib/useSEO'
 import { formatKes, usePublicPricing } from '@/lib/pricing'
 import EscortAnalyticsPanel from '@/components/EscortAnalyticsPanel'
 import TelegramAccountLink from '@/components/TelegramAccountLink'
+import EscortAvailabilityEditor from '@/components/EscortAvailabilityEditor'
 
-const TABS = ['Overview', 'Analytics', 'My Bookings', 'My Rooms', 'Edit Profile', 'Account & Security', 'Gallery', 'Followers', 'Monthly Tier', 'Get Featured', 'Instagram Import', 'Earnings']
+const TABS = ['Overview', 'Analytics', 'Availability', 'My Bookings', 'My Rooms', 'Edit Profile', 'Account & Security', 'Gallery', 'Followers', 'Monthly Tier', 'Get Featured', 'Instagram Import', 'Earnings']
 
 const PLACEHOLDER_IMG = 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=600&h=800&fit=crop&crop=face'
 
@@ -22,7 +23,7 @@ export default function MyProfile() {
   const [activeTab, setActiveTab] = useState('Overview')
   const [editSaved, setEditSaved] = useState(false)
   const visibleTabs = TABS.filter(tab => {
-    const escortOnly = ['Analytics', 'My Bookings', 'Gallery', 'Followers', 'Monthly Tier', 'Get Featured', 'Instagram Import', 'Earnings']
+    const escortOnly = ['Analytics', 'Availability', 'My Bookings', 'Gallery', 'Followers', 'Monthly Tier', 'Get Featured', 'Instagram Import', 'Earnings']
     return user?.role === 'escort' || !escortOnly.includes(tab)
   })
 
@@ -572,6 +573,7 @@ export default function MyProfile() {
           )}
 
           {activeTab === 'Analytics' && user?.role === 'escort' && <EscortAnalyticsPanel />}
+          {activeTab === 'Availability' && user?.role === 'escort' && <EscortAvailabilityEditor />}
 
           {activeTab === 'Account & Security' && (
             <div className="max-w-2xl space-y-5">
