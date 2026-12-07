@@ -37,7 +37,11 @@ async function adminFetch(path: string, opts?: RequestInit) {
       const parsed = JSON.parse(raw)
       message = parsed.message ?? parsed.detail ?? raw
     } catch {}
-    if (message.trimStart().startsWith('<')) message = `Request failed (${res.status})`
+    if (message.trimStart().startsWith('<')) {
+      message = res.status === 413
+        ? 'That image is too large for the server to accept. Try a smaller one.'
+        : `Request failed (${res.status})`
+    }
     throw new Error(message || `Request failed (${res.status})`)
   }
   return res.json()
@@ -3178,6 +3182,63 @@ interface AdminBannerRow {
 const EMPTY_BANNER_FORM = { id: '', title: '', description: '', image: '', link: '', active: true }
 type AdminBannerForm = typeof EMPTY_BANNER_FORM
 
+// Header banners never need more than ~1600px of width, so shrink the picture in
+// the browser before it is sent. A 2 MB camera JPEG becomes ~100-250 KB here,
+// which keeps the request well under the host's body limit (a big base64 body
+// is what produces the HTML 413 page) and makes the upload feel instant.
+const BANNER_MAX_WIDTH = 1600
+// Kept well under 1 MB of base64 so the JSON request stays small even behind a
+// proxy with a tight request-body limit.
+const BANNER_MAX_DATA_URL = 600_000
+
+async function compressBannerImage(file: File): Promise<string> {
+  if (file.size > 25 * 1024 * 1024) throw new Error('That image is over 25 MB. Please pick a smaller one.')
+
+  const source = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('Could not read that file.'))
+    reader.readAsDataURL(file)
+  })
+
+  const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const el = new Image()
+    el.onload = () => resolve(el)
+    el.onerror = () => reject(new Error('That file is not a readable image.'))
+    el.src = source
+  })
+
+  const encode = (maxWidth: number, quality: number) => {
+    const scale = Math.min(1, maxWidth / img.width)
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(img.width * scale))
+    canvas.height = Math.max(1, Math.round(img.height * scale))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) throw new Error('Your browser could not prepare that image.')
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const webp = canvas.toDataURL('image/webp', quality)
+    // Older browsers answer with a PNG data URL when WebP encoding is missing.
+    return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', quality)
+  }
+
+  const attempts: Array<[number, number]> = [
+    [BANNER_MAX_WIDTH, 0.85],
+    [BANNER_MAX_WIDTH, 0.7],
+    [1400, 0.65],
+    [1200, 0.6],
+    [1000, 0.55],
+    [800, 0.5],
+  ]
+
+  let smallest = ''
+  for (const [width, quality] of attempts) {
+    const encoded = encode(width, quality)
+    if (!smallest || encoded.length < smallest.length) smallest = encoded
+    if (encoded.length <= BANNER_MAX_DATA_URL) return encoded
+  }
+  return smallest
+}
+
 function AdminBanner() {
   const [banners, setBanners] = useState<AdminBannerRow[]>([])
   const [form, setForm] = useState<AdminBannerForm>(EMPTY_BANNER_FORM)
@@ -3225,23 +3286,30 @@ function AdminBanner() {
   const uploadImage = async (file: File) => {
     setUploading(true)
     setLoadError('')
+    setNotice('Optimising image…')
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 60_000)
     try {
-      const dataUrl: string = await new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(reader.result as string)
-        reader.onerror = reject
-        reader.readAsDataURL(file)
-      })
+      const dataUrl = await compressBannerImage(file)
+      setNotice('Uploading…')
       const result = await adminFetch('/upload', {
         method: 'POST',
         body: JSON.stringify({ data: dataUrl, filename: file.name, type: 'banner' }),
+        signal: controller.signal,
       })
       if (!result?.url) throw new Error('Upload failed')
       setForm(current => ({ ...current, image: result.url }))
       setNotice('Image uploaded — save the banner to publish it.')
     } catch (err: any) {
-      setLoadError(err?.message?.slice(0, 160) || 'Could not upload the image.')
+      setNotice('')
+      const aborted = err?.name === 'AbortError'
+      setLoadError(
+        aborted
+          ? 'The upload timed out. Please check your connection and try again.'
+          : (err?.message?.slice(0, 160) || 'Could not upload the image.'),
+      )
     } finally {
+      clearTimeout(timeout)
       setUploading(false)
     }
   }
