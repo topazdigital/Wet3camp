@@ -11,6 +11,8 @@ interface SiteBannerData {
 /**
  * Admin-managed advert shown directly below the site header's logo row on every
  * page (above the stats bar and the Live / Feeds quick-link menus).
+ * It is a contained, centred ad slot rather than a full-bleed strip, so it stays
+ * balanced from small phones up to wide desktop screens.
  * Renders nothing when no banner is active, so the layout stays unchanged.
  */
 export default function SiteBanner() {
@@ -33,39 +35,57 @@ export default function SiteBanner() {
     <img
       src={banner.image}
       alt={banner.title || 'Sponsored'}
-      className="block h-auto max-h-[180px] w-full object-contain"
+      className="block h-full w-full object-contain"
       loading="lazy"
       decoding="async"
     />
   ) : (
-    <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 py-2.5 text-center">
-      <span className="text-xs font-black text-text-light sm:text-sm">{banner.title}</span>
+    <div className="flex flex-col items-center justify-center gap-1 px-4 py-2.5 text-center sm:flex-row sm:gap-3 sm:py-3">
+      <span className="text-xs font-bold leading-tight text-text-light sm:text-sm">{banner.title}</span>
       {banner.description && (
-        <span className="hidden text-[11px] text-text-muted sm:inline">{banner.description}</span>
+        <span className="text-[11px] leading-snug text-text-muted sm:text-xs">{banner.description}</span>
       )}
-      {banner.link && <span className="text-[11px] font-bold text-[#FFD700]">Visit →</span>}
+      {banner.link && (
+        <span className="mt-0.5 inline-flex flex-shrink-0 items-center gap-1 rounded-full border border-[#8B0000]/60 bg-[#8B0000]/15 px-2.5 py-1 text-[10px] font-bold text-[#FFD700] sm:mt-0 sm:text-[11px]">
+          Visit site →
+        </span>
+      )}
     </div>
   )
 
-  const className = `block w-full border-b border-color bg-card-bg${banner.link ? ' transition-opacity hover:opacity-95' : ''}`
+  const slot = (
+    <div className="mx-auto w-full max-w-4xl overflow-hidden rounded-xl border border-color bg-card-bg shadow-sm">
+      {banner.image ? (
+        <div className="flex h-[72px] items-center justify-center sm:h-[100px] lg:h-[120px]">
+          {content}
+        </div>
+      ) : (
+        content
+      )}
+    </div>
+  )
+
+  const shellClass = 'block w-full border-b border-color bg-dark-bg px-3 py-2.5 sm:px-5 sm:py-3'
 
   if (!banner.link) {
     return (
-      <div className={className} data-testid="site-banner">
-        {content}
-      </div>
+      <section className={shellClass} data-testid="site-banner" aria-label="Sponsored">
+        {slot}
+      </section>
     )
   }
 
   return (
-    <a
-      href={banner.link}
-      className={className}
-      data-testid="site-banner"
-      aria-label={banner.title || 'Sponsored link'}
-      {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer sponsored' } : {})}
-    >
-      {content}
-    </a>
+    <section className={`${shellClass} transition-opacity hover:opacity-95`} data-testid="site-banner" aria-label="Sponsored">
+      <a
+        href={banner.link}
+        className="block rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD700]/70"
+        aria-label={banner.title || 'Sponsored link'}
+        title={banner.title || undefined}
+        {...(isExternal ? { target: '_blank', rel: 'noopener noreferrer sponsored' } : {})}
+      >
+        {slot}
+      </a>
+    </section>
   )
 }
