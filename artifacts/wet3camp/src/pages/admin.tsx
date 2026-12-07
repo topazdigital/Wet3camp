@@ -173,7 +173,7 @@ function getAdminEscortSource(sourceSite?: string | null, sourceUrl?: string | n
   return { label, href: safeUrl?.href ?? null }
 }
 
-const TABS = ['Overview','Escorts','Gallery','Claims','Support','Clients','Bookings','Revenue','Moderators','Featured','Blog','API Keys','Settings','Reports']
+const TABS = ['Overview','Escorts','Gallery','Claims','Support','Clients','Bookings','Revenue','Moderators','Featured','Banner','Blog','API Keys','Settings','Reports']
 
 interface Moderator { id: number; name: string; email: string; role: string; level: 1|2|3; status: 'active'|'inactive'; createdAt: string }
 
@@ -3166,6 +3166,367 @@ function EscortsTab() {
   )
 }
 
+interface AdminBannerRow {
+  id: string
+  title: string
+  description: string
+  image: string
+  link: string
+  active: boolean
+}
+
+const EMPTY_BANNER_FORM = { id: '', title: '', description: '', image: '', link: '', active: true }
+type AdminBannerForm = typeof EMPTY_BANNER_FORM
+
+function AdminBanner() {
+  const [banners, setBanners] = useState<AdminBannerRow[]>([])
+  const [form, setForm] = useState<AdminBannerForm>(EMPTY_BANNER_FORM)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [busyId, setBusyId] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState('')
+  const [notice, setNotice] = useState('')
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const loadBanners = useCallback(async () => {
+    try {
+      const data = await adminFetch('/admin/banners')
+      setBanners(Array.isArray(data?.banners) ? data.banners : [])
+      setLoadError('')
+    } catch (err: any) {
+      setLoadError(err?.message || 'Could not load banners.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { void loadBanners() }, [loadBanners])
+
+  const resetForm = () => {
+    setForm(EMPTY_BANNER_FORM)
+    setLoadError('')
+    setNotice('')
+  }
+
+  const editBanner = (banner: AdminBannerRow) => {
+    setForm({
+      id: banner.id,
+      title: banner.title,
+      description: banner.description,
+      image: banner.image,
+      link: banner.link,
+      active: banner.active,
+    })
+    setLoadError('')
+    setNotice('')
+  }
+
+  const uploadImage = async (file: File) => {
+    setUploading(true)
+    setLoadError('')
+    try {
+      const dataUrl: string = await new Promise((resolve, reject) => {
+        const reader = new FileReader()
+        reader.onload = () => resolve(reader.result as string)
+        reader.onerror = reject
+        reader.readAsDataURL(file)
+      })
+      const result = await adminFetch('/upload', {
+        method: 'POST',
+        body: JSON.stringify({ data: dataUrl, filename: file.name, type: 'banner' }),
+      })
+      if (!result?.url) throw new Error('Upload failed')
+      setForm(current => ({ ...current, image: result.url }))
+      setNotice('Image uploaded — save the banner to publish it.')
+    } catch (err: any) {
+      setLoadError(err?.message?.slice(0, 160) || 'Could not upload the image.')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  const save = async () => {
+    if (!form.title.trim() && !form.image.trim()) {
+      setLoadError('Add a headline or upload an image first.')
+      return
+    }
+    setSaving(true)
+    setLoadError('')
+    try {
+      const payload = {
+        title: form.title,
+        description: form.description,
+        image: form.image,
+        link: form.link,
+        active: form.active,
+      }
+      if (form.id) {
+        await adminFetch(`/admin/banners/${form.id}/update`, { method: 'POST', body: JSON.stringify(payload) })
+      } else {
+        await adminFetch('/admin/banners', { method: 'POST', body: JSON.stringify(payload) })
+      }
+      await loadBanners()
+      setNotice(form.active ? 'Banner saved and live in the header.' : 'Banner saved but hidden until you activate it.')
+      setForm(EMPTY_BANNER_FORM)
+    } catch (err: any) {
+      setLoadError(err?.message || 'Could not save the banner.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const setActive = async (banner: AdminBannerRow, active: boolean) => {
+    setBusyId(banner.id)
+    setLoadError('')
+    try {
+      await adminFetch(`/admin/banners/${banner.id}/${active ? 'activate' : 'deactivate'}`, { method: 'POST' })
+      await loadBanners()
+      setNotice(active ? `“${banner.title || 'Banner'}” is now showing in the header.` : 'Banner hidden from the header.')
+    } catch (err: any) {
+      setLoadError(err?.message || 'Could not change the banner.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const removeBanner = async (banner: AdminBannerRow) => {
+    if (!window.confirm('Delete this banner? This cannot be undone.')) return
+    setBusyId(banner.id)
+    setLoadError('')
+    try {
+      await adminFetch(`/admin/banners/${banner.id}/delete`, { method: 'POST' })
+      setBanners(current => current.filter(item => item.id !== banner.id))
+      if (form.id === banner.id) setForm(EMPTY_BANNER_FORM)
+      setNotice('Banner deleted.')
+    } catch (err: any) {
+      setLoadError(err?.message || 'Could not delete the banner.')
+    } finally {
+      setBusyId(null)
+    }
+  }
+
+  const inputClass = 'mt-1 w-full px-3.5 py-2.5 bg-dark-bg border border-color rounded-xl text-sm text-text-light placeholder-text-muted/40 focus:outline-none focus:border-[#FFD700] transition-all'
+  const labelClass = 'block text-[10px] text-text-muted uppercase tracking-widest'
+
+  return (
+    <div className="space-y-5" data-testid="admin-banner">
+      <div className="rounded-2xl border border-color bg-card-bg p-4 sm:p-5">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="flex items-center gap-2 text-sm font-black text-text-light">
+              <Camera size={15} className="text-[#FFD700]" /> Header banner
+            </h2>
+            <p className="mt-1 max-w-xl text-[11px] leading-relaxed text-text-muted">
+              Upload an advert to promote another site, offer or event. The active banner appears at the top of every page.
+              Use a wide image — about 1600×240 — so it stays legible on phones and desktops.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={resetForm}
+            data-testid="button-new-banner"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-color px-3 py-1.5 text-[11px] font-semibold text-text-light transition-all hover:border-[#FFD700]/60"
+          >
+            <Plus size={12} /> New banner
+          </button>
+        </div>
+
+        {loadError && (
+          <div className="mt-3 rounded-xl border border-[#EF4444]/30 bg-[#EF4444]/10 px-3 py-2 text-[11px] text-[#EF4444]">{loadError}</div>
+        )}
+        {notice && (
+          <div className="mt-3 rounded-xl border border-[#28a745]/30 bg-[#28a745]/10 px-3 py-2 text-[11px] text-[#28a745]">{notice}</div>
+        )}
+
+        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label className={labelClass}>
+            Headline (alt text)
+            <input
+              value={form.title}
+              onChange={e => setForm(current => ({ ...current, title: e.target.value }))}
+              placeholder="e.g. Also visit wet3.camp sister site"
+              maxLength={200}
+              data-testid="input-banner-title"
+              className={inputClass}
+            />
+          </label>
+          <label className={labelClass}>
+            Link (optional)
+            <input
+              value={form.link}
+              onChange={e => setForm(current => ({ ...current, link: e.target.value }))}
+              placeholder="https://example.com or /rooms"
+              maxLength={500}
+              data-testid="input-banner-link"
+              className={inputClass}
+            />
+          </label>
+          <label className={`${labelClass} sm:col-span-2`}>
+            Caption (optional, shown when no image is uploaded)
+            <input
+              value={form.description}
+              onChange={e => setForm(current => ({ ...current, description: e.target.value }))}
+              placeholder="Short line of supporting text"
+              maxLength={500}
+              className={inputClass}
+            />
+          </label>
+        </div>
+
+        <div className="mt-4 rounded-xl border border-color bg-dark-bg/60 p-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/gif"
+              className="hidden"
+              data-testid="input-banner-image"
+              onChange={e => { const file = e.target.files?.[0]; if (file) void uploadImage(file); e.target.value = '' }}
+            />
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => fileRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-color px-3 py-2 text-[11px] font-semibold text-text-light transition-all hover:border-[#FFD700]/60 disabled:opacity-50"
+            >
+              <Camera size={12} /> {uploading ? 'Uploading…' : form.image ? 'Replace image' : 'Upload image'}
+            </button>
+            <input
+              value={form.image}
+              onChange={e => setForm(current => ({ ...current, image: e.target.value }))}
+              placeholder="…or paste an image URL"
+              maxLength={500}
+              className="min-w-0 flex-1 rounded-xl border border-color bg-dark-bg px-3 py-2 text-xs text-text-light placeholder-text-muted/40 focus:outline-none focus:border-[#FFD700] transition-all"
+            />
+            {form.image && (
+              <button
+                type="button"
+                onClick={() => setForm(current => ({ ...current, image: '' }))}
+                className="text-[11px] font-semibold text-[#EF4444] hover:underline"
+              >
+                Remove
+              </button>
+            )}
+          </div>
+          {form.image && (
+            <div className="mt-3 overflow-hidden rounded-lg border border-color bg-black/40">
+              <img src={form.image} alt="Banner preview" className="block h-auto max-h-32 w-full object-contain" />
+            </div>
+          )}
+          <p className="mt-2 text-[10px] text-text-muted">PNG, JPG, WEBP or GIF · up to 8MB. Uploaded files are stored on your server.</p>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-xs text-text-light">
+            <input
+              type="checkbox"
+              checked={form.active}
+              onChange={e => setForm(current => ({ ...current, active: e.target.checked }))}
+              className="h-4 w-4 accent-[#FFD700]"
+              data-testid="checkbox-banner-active"
+            />
+            Show this banner in the header
+          </label>
+          <div className="flex items-center gap-2">
+            {form.id && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="rounded-xl border border-color px-4 py-2 text-xs font-semibold text-text-muted transition-all hover:text-text-light"
+              >
+                Cancel
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={save}
+              disabled={saving || uploading}
+              data-testid="button-save-banner"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#8B0000] px-4 py-2 text-xs font-bold text-white transition-all hover:bg-[#a00000] disabled:opacity-50"
+            >
+              <Save size={13} /> {saving ? 'Saving…' : form.id ? 'Save changes' : 'Save banner'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="overflow-hidden rounded-2xl border border-color bg-card-bg">
+        <div className="flex items-center justify-between border-b border-color px-4 py-3">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-text-light">Saved banners</h3>
+          <span className="text-[10px] text-text-muted">{banners.length} total · only one is shown at a time</span>
+        </div>
+        {loading ? (
+          <p className="px-4 py-6 text-center text-xs text-text-muted">Loading banners…</p>
+        ) : banners.length === 0 ? (
+          <p className="px-4 py-6 text-center text-xs text-text-muted">No banners yet. Upload one above to start advertising.</p>
+        ) : (
+          <ul className="divide-y divide-color">
+            {banners.map(banner => (
+              <li key={banner.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+                <div className="h-12 w-24 shrink-0 overflow-hidden rounded-lg border border-color bg-dark-bg">
+                  {banner.image ? (
+                    <img src={banner.image} alt={banner.title || 'Banner'} className="h-full w-full object-cover" />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-[9px] font-bold uppercase text-text-muted">Text</div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="truncate text-xs font-bold text-text-light">{banner.title || 'Untitled banner'}</span>
+                    <span className={`rounded-full px-2 py-0.5 text-[9px] font-black uppercase ${banner.active ? 'bg-[#28a745]/15 text-[#28a745]' : 'bg-dark-bg text-text-muted'}`}>
+                      {banner.active ? 'Live' : 'Hidden'}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 truncate text-[10px] text-text-muted">{banner.link || 'No link'}</p>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  {banner.active ? (
+                    <button
+                      type="button"
+                      disabled={busyId === banner.id}
+                      onClick={() => setActive(banner, false)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-color px-2.5 py-1.5 text-[10px] font-semibold text-text-muted transition-all hover:text-text-light disabled:opacity-50"
+                    >
+                      <XCircle size={11} /> Hide
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busyId === banner.id}
+                      onClick={() => setActive(banner, true)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-[#28a745]/40 bg-[#28a745]/10 px-2.5 py-1.5 text-[10px] font-semibold text-[#28a745] transition-all hover:bg-[#28a745]/20 disabled:opacity-50"
+                    >
+                      <CheckCircle2 size={11} /> Activate
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => editBanner(banner)}
+                    className="rounded-lg border border-color p-1.5 text-text-muted transition-all hover:text-[#FFD700]"
+                    aria-label="Edit banner"
+                  >
+                    <Edit2 size={12} />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === banner.id}
+                    onClick={() => removeBanner(banner)}
+                    className="rounded-lg border border-[#EF4444]/30 p-1.5 text-[#EF4444] transition-all hover:bg-[#EF4444]/10 disabled:opacity-50"
+                    aria-label="Delete banner"
+                  >
+                    <Trash2 size={12} />
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function AdminDashboard() {
   const [activeTab, setActiveTab] = useState('Overview')
   const [supportUnreadCount, setSupportUnreadCount] = useState<number | null>(null)
@@ -3562,6 +3923,8 @@ function AdminDashboard() {
           )}
 
           {/* ── BLOG ── */}
+          {activeTab === 'Banner' && <AdminBanner />}
+
           {activeTab === 'Blog' && <AdminBlog />}
 
           {/* ── API KEYS ── */}

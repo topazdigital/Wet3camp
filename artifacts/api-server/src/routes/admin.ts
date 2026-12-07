@@ -1349,6 +1349,208 @@ router.get('/public/pricing', async (_req, res) => {
   }
 })
 
+// ── Site banner (header advert) ─────────────────────────────────────────────
+// The public header shows one "banner" row from the existing adverts table.
+// Admins upload and switch it from Admin → Banner; nothing is hard-coded.
+
+const BANNER_POSITION = 'banner'
+const BANNER_COLUMNS = 'id, title, description, image, link, is_active'
+
+interface BannerInput {
+  title: string
+  description: string | null
+  image: string | null
+  link: string | null
+  active: boolean
+}
+
+function sanitizeBannerTarget(raw: unknown, kind: 'link' | 'image'): { value: string | null; error?: string } {
+  if (typeof raw !== 'string' || !raw.trim()) return { value: null }
+  const value = raw.trim()
+  if (value.startsWith('/')) return { value: value.slice(0, 500) }
+  try {
+    const parsed = new URL(value)
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') return { value: parsed.href.slice(0, 500) }
+  } catch {
+    // Not an absolute URL — rejected below.
+  }
+  return {
+    value: null,
+    error: kind === 'link'
+      ? 'The banner link must start with http://, https:// or /'
+      : 'The banner image must be an uploaded file or start with http:// or https://',
+  }
+}
+
+function readBannerInput(body: any): { input?: BannerInput; error?: string } {
+  const title = typeof body?.title === 'string' ? body.title.trim().slice(0, 200) : ''
+  const description = typeof body?.description === 'string' ? body.description.trim().slice(0, 500) : ''
+  const image = sanitizeBannerTarget(body?.image, 'image')
+  if (image.error) return { error: image.error }
+  const link = sanitizeBannerTarget(body?.link, 'link')
+  if (link.error) return { error: link.error }
+  if (!title && !image.value) return { error: 'Add a headline, an uploaded image, or both' }
+  return {
+    input: {
+      title,
+      description: description || null,
+      image: image.value,
+      link: link.value,
+      active: body?.active !== false,
+    },
+  }
+}
+
+function mapBannerRow(row: any) {
+  return {
+    id: String(row.id),
+    title: row.title ?? '',
+    description: row.description ?? '',
+    image: row.image ?? '',
+    link: row.link ?? '',
+    active: Number(row.is_active) === 1,
+  }
+}
+
+function bannerIdParam(req: AuthRequest): number | null {
+  const raw = (req as { params?: { id?: unknown } }).params?.id
+  return typeof raw === 'string' ? parsePositiveId(raw) : null
+}
+
+async function readBannerRow(pool: NonNullable<ReturnType<typeof getPool>>, id: string | number) {
+  const [[row]] = await pool.query<any[]>(
+    `SELECT ${BANNER_COLUMNS} FROM adverts WHERE id = ? AND position = ?`,
+    [id, BANNER_POSITION],
+  )
+  return row ?? null
+}
+
+router.get('/public/site-banner', async (_req, res) => {
+  res.setHeader('Cache-Control', 'no-store')
+  try {
+    const pool = getPool()
+    if (!pool) { res.json({ banner: null }); return }
+    const [rows] = await pool.query<any[]>(
+      `SELECT ${BANNER_COLUMNS} FROM adverts
+        WHERE position = ? AND is_active = 1
+        ORDER BY id DESC
+        LIMIT 1`,
+      [BANNER_POSITION],
+    )
+    const row = (rows as any[])[0]
+    res.json({ banner: row ? mapBannerRow(row) : null })
+  } catch (err: any) {
+    console.error('[public/site-banner GET]', err?.message ?? err)
+    res.json({ banner: null })
+  }
+})
+
+router.get('/admin/banners', requireAuth, requireAdmin, async (_req: AuthRequest, res) => {
+  const pool = getPool()
+  if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
+  try {
+    const [rows] = await pool.query<any[]>(
+      `SELECT ${BANNER_COLUMNS} FROM adverts WHERE position = ? ORDER BY id DESC`,
+      [BANNER_POSITION],
+    )
+    res.json({ banners: (rows as any[]).map(mapBannerRow) })
+  } catch (err: any) {
+    console.error('[admin/banners GET]', err?.message ?? err)
+    res.status(500).json({ message: 'Could not load banners' })
+  }
+})
+
+router.post('/admin/banners', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+  const { input, error } = readBannerInput(req.body)
+  if (!input) { res.status(400).json({ message: error }); return }
+  const pool = getPool()
+  if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
+  try {
+    const [result] = await pool.query<any>(
+      'INSERT INTO adverts (title, description, image, link, position, is_active) VALUES (?,?,?,?,?,?)',
+      [input.title, input.description, input.image, input.link, BANNER_POSITION, input.active ? 1 : 0],
+    )
+    const insertId = Number((result as any)?.insertId ?? 0)
+    if (input.active && insertId) {
+      await pool.query('UPDATE adverts SET is_active = 0 WHERE position = ? AND id <> ?', [BANNER_POSITION, insertId])
+    }
+    const row = await readBannerRow(pool, insertId)
+    res.json({ banner: row ? mapBannerRow(row) : null })
+  } catch (err: any) {
+    console.error('[admin/banners POST]', err?.message ?? err)
+    res.status(500).json({ message: 'Could not save the banner' })
+  }
+})
+
+router.post('/admin/banners/:id/update', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+  const id = bannerIdParam(req)
+  if (!id) { res.status(400).json({ message: 'Invalid banner id' }); return }
+  const { input, error } = readBannerInput(req.body)
+  if (!input) { res.status(400).json({ message: error }); return }
+  const pool = getPool()
+  if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
+  try {
+    await pool.query(
+      'UPDATE adverts SET title = ?, description = ?, image = ?, link = ?, is_active = ? WHERE id = ? AND position = ?',
+      [input.title, input.description, input.image, input.link, input.active ? 1 : 0, id, BANNER_POSITION],
+    )
+    if (input.active) {
+      await pool.query('UPDATE adverts SET is_active = 0 WHERE position = ? AND id <> ?', [BANNER_POSITION, id])
+    }
+    const row = await readBannerRow(pool, id)
+    if (!row) { res.status(404).json({ message: 'Banner not found' }); return }
+    res.json({ banner: mapBannerRow(row) })
+  } catch (err: any) {
+    console.error('[admin/banners/:id/update POST]', err?.message ?? err)
+    res.status(500).json({ message: 'Could not save the banner' })
+  }
+})
+
+router.post('/admin/banners/:id/activate', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+  const id = bannerIdParam(req)
+  if (!id) { res.status(400).json({ message: 'Invalid banner id' }); return }
+  const pool = getPool()
+  if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
+  try {
+    const row = await readBannerRow(pool, id)
+    if (!row) { res.status(404).json({ message: 'Banner not found' }); return }
+    await pool.query('UPDATE adverts SET is_active = 0 WHERE position = ?', [BANNER_POSITION])
+    await pool.query('UPDATE adverts SET is_active = 1 WHERE id = ? AND position = ?', [id, BANNER_POSITION])
+    res.json({ success: true, banner: mapBannerRow({ ...row, is_active: 1 }) })
+  } catch (err: any) {
+    console.error('[admin/banners/:id/activate POST]', err?.message ?? err)
+    res.status(500).json({ message: 'Could not activate the banner' })
+  }
+})
+
+router.post('/admin/banners/:id/deactivate', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+  const id = bannerIdParam(req)
+  if (!id) { res.status(400).json({ message: 'Invalid banner id' }); return }
+  const pool = getPool()
+  if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
+  try {
+    await pool.query('UPDATE adverts SET is_active = 0 WHERE id = ? AND position = ?', [id, BANNER_POSITION])
+    res.json({ success: true })
+  } catch (err: any) {
+    console.error('[admin/banners/:id/deactivate POST]', err?.message ?? err)
+    res.status(500).json({ message: 'Could not hide the banner' })
+  }
+})
+
+router.post('/admin/banners/:id/delete', requireAuth, requireAdmin, async (req: AuthRequest, res) => {
+  const id = bannerIdParam(req)
+  if (!id) { res.status(400).json({ message: 'Invalid banner id' }); return }
+  const pool = getPool()
+  if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
+  try {
+    await pool.query('DELETE FROM adverts WHERE id = ? AND position = ?', [id, BANNER_POSITION])
+    res.json({ success: true })
+  } catch (err: any) {
+    console.error('[admin/banners/:id/delete POST]', err?.message ?? err)
+    res.status(500).json({ message: 'Could not delete the banner' })
+  }
+})
+
 router.get('/admin/pricing', requireAuth, requireAdmin, async (_req: AuthRequest, res) => {
   try {
     const pool = getPool()

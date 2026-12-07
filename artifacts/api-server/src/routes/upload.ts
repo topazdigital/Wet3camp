@@ -103,7 +103,7 @@ router.post('/upload', requireAuth, async (req: AuthRequest, res) => {
       res.status(400).json({ message: 'No image data provided' }); return
     }
 
-    if (type === 'blog' && req.userRole !== 'admin') {
+    if ((type === 'blog' || type === 'banner') && req.userRole !== 'admin') {
       res.status(403).json({ message: 'Admin access required' }); return
     }
     if (type === 'feed') {
