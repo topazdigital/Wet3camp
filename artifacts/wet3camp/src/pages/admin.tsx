@@ -3187,11 +3187,15 @@ type AdminBannerForm = typeof EMPTY_BANNER_FORM
 // which keeps the request well under the host's body limit (a big base64 body
 // is what produces the HTML 413 page) and makes the upload feel instant.
 const BANNER_MAX_WIDTH = 1600
-// Kept well under 1 MB of base64 so the JSON request stays small even behind a
-// proxy with a tight request-body limit.
-const BANNER_MAX_DATA_URL = 600_000
+// The live host sits behind a WAF that rejects any request body larger than
+// 128 KB (131072 bytes) with its own HTML 413 page before Node ever sees it —
+// that is the "image is too large for the server to accept" error. Keep the
+// whole JSON body under that ceiling: 100000 base64 chars is ~75 KB of image
+// plus field names, i.e. ~28 KB of headroom. A header banner is at most ~900 px
+// wide on screen, so a 1200-1600 px source is more than enough.
+const BANNER_MAX_DATA_URL = 100_000
 
-async function compressBannerImage(file: File): Promise<string> {
+async function compressBannerImage(file: File, maxDataUrl = BANNER_MAX_DATA_URL): Promise<string> {
   if (file.size > 25 * 1024 * 1024) throw new Error('That image is over 25 MB. Please pick a smaller one.')
 
   const source = await new Promise<string>((resolve, reject) => {
@@ -3222,19 +3226,21 @@ async function compressBannerImage(file: File): Promise<string> {
   }
 
   const attempts: Array<[number, number]> = [
-    [BANNER_MAX_WIDTH, 0.85],
-    [BANNER_MAX_WIDTH, 0.7],
-    [1400, 0.65],
-    [1200, 0.6],
-    [1000, 0.55],
+    [BANNER_MAX_WIDTH, 0.8],
+    [1400, 0.72],
+    [1200, 0.66],
+    [1000, 0.6],
+    [900, 0.55],
     [800, 0.5],
+    [700, 0.45],
+    [600, 0.4],
   ]
 
   let smallest = ''
   for (const [width, quality] of attempts) {
     const encoded = encode(width, quality)
     if (!smallest || encoded.length < smallest.length) smallest = encoded
-    if (encoded.length <= BANNER_MAX_DATA_URL) return encoded
+    if (encoded.length <= maxDataUrl) return encoded
   }
   return smallest
 }
@@ -3290,15 +3296,30 @@ function AdminBanner() {
     const controller = new AbortController()
     const timeout = setTimeout(() => controller.abort(), 60_000)
     try {
-      const dataUrl = await compressBannerImage(file)
-      setNotice('Uploading…')
-      const result = await adminFetch('/upload', {
-        method: 'POST',
-        body: JSON.stringify({ data: dataUrl, filename: file.name, type: 'banner' }),
-        signal: controller.signal,
-      })
-      if (!result?.url) throw new Error('Upload failed')
-      setForm(current => ({ ...current, image: result.url }))
+      const send = (maxDataUrl: number) =>
+        compressBannerImage(file, maxDataUrl).then(dataUrl => {
+          setNotice('Uploading…')
+          return adminFetch('/upload', {
+            method: 'POST',
+            body: JSON.stringify({ data: dataUrl, filename: file.name, type: 'banner' }),
+            signal: controller.signal,
+          }) as Promise<{ url?: string } | null>
+        })
+
+      let result: { url?: string } | null
+      try {
+        result = await send(BANNER_MAX_DATA_URL)
+      } catch (firstErr: any) {
+        // Some proxies on the way stop well below the documented limit. Shrink
+        // hard and retry once before showing an error.
+        const tooLarge = firstErr?.name !== 'AbortError' && /too large|413/i.test(firstErr?.message ?? '')
+        if (!tooLarge) throw firstErr
+        setNotice('Shrinking the image further…')
+        result = await send(40_000)
+      }
+      const uploadedUrl = result?.url
+      if (!uploadedUrl) throw new Error('Upload failed')
+      setForm(current => ({ ...current, image: uploadedUrl }))
       setNotice('Image uploaded — save the banner to publish it.')
     } catch (err: any) {
       setNotice('')
