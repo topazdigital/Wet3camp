@@ -35,7 +35,7 @@ export default function SiteBanner() {
     <img
       src={banner.image}
       alt={banner.title || 'Sponsored'}
-      className="block h-full w-full object-contain"
+      className="block h-auto w-auto max-h-[72px] max-w-full object-contain sm:max-h-[100px] lg:max-h-[120px]"
       loading="lazy"
       decoding="async"
     />
@@ -53,15 +53,16 @@ export default function SiteBanner() {
     </div>
   )
 
+  // The frame shrinks to the artwork's own width so no card background shows
+  // beside a banner that is narrower or wider than the slot; the max-height caps
+  // keep the strip compact on every screen size.
   const slot = (
-    <div className="mx-auto w-full max-w-4xl overflow-hidden rounded-xl border border-color bg-card-bg shadow-sm">
-      {banner.image ? (
-        <div className="flex h-[72px] items-center justify-center sm:h-[100px] lg:h-[120px]">
-          {content}
-        </div>
-      ) : (
-        content
-      )}
+    <div
+      className={`mx-auto overflow-hidden rounded-xl border border-color bg-card-bg shadow-sm ${
+        banner.image ? 'w-fit max-w-full' : 'w-full max-w-4xl'
+      }`}
+    >
+      {content}
     </div>
   )
 
