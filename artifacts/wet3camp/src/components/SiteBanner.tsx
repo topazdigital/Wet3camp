@@ -9,7 +9,8 @@ interface SiteBannerData {
 }
 
 /**
- * Admin-managed advert shown above the site header on every page.
+ * Admin-managed advert shown directly below the site header's logo row on every
+ * page (above the stats bar and the Live / Feeds quick-link menus).
  * Renders nothing when no banner is active, so the layout stays unchanged.
  */
 export default function SiteBanner() {

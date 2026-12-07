@@ -166,7 +166,6 @@ export default function Header() {
 
   return (
     <>
-      <SiteBanner />
     <header className={`app-site-header sticky z-40 w-full transition-all duration-300 ${scrolled ? 'bg-card-bg/95 backdrop-blur-md shadow-lg shadow-black/30 border-b border-color' : 'bg-card-bg border-b border-color'}`}>
       <div className="w-full px-3 sm:px-5 h-14 flex items-center gap-2">
         {/* Logo (mobile) */}
@@ -393,6 +392,9 @@ export default function Header() {
         </div>
       )}
     </header>
+
+    {/* Admin-managed advert: below the logo row, above the page content */}
+    <SiteBanner />
     </>
   )
 }
