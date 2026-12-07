@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ImagePlus, LoaderCircle, Send, Smile, Video, X } from 'lucide-react'
 import { api, type FeedPost, type FeedPostMedia } from '@/lib/api'
+import { compressImageForUpload } from '@/lib/imageUpload'
 
 const MAX_PHOTOS = 4
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024
@@ -82,7 +83,11 @@ export default function FeedPostComposer({ onPublished }: { onPublished: (post: 
     try {
       const media: FeedPostMedia[] = []
       for (const file of files) {
-        const uploaded = await api.upload.feed(await readAsDataUrl(file), file.name)
+        // Photos are re-encoded to fit one request; videos are sent as-is.
+        const dataUrl = mediaKind === 'video'
+          ? await readAsDataUrl(file)
+          : await compressImageForUpload(file, { maxWidth: 1400 })
+        const uploaded = await api.upload.feed(dataUrl, file.name)
         media.push({ type: mediaKind ?? (file.type.startsWith('video/') ? 'video' : 'image'), url: uploaded.url })
       }
       const post = await api.feed.createPost({ body: trimmedBody, media })

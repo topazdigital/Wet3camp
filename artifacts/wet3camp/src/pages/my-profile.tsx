@@ -3,6 +3,7 @@ import Header from '@/components/Header'
 import Sidebar from '@/components/Sidebar'
 import { useAuth } from '@/lib/auth-context'
 import { api } from '@/lib/api'
+import { compressImageForUpload } from '@/lib/imageUpload'
 import { getSlug } from '@/data/escorts'
 import { Eye, Calendar, Star, Edit3, Camera, CheckCircle2, XCircle, MapPin, DollarSign, Users, Heart, MessageCircle, BarChart2, Zap, Crown, Smartphone, Instagram, Loader2, AlertCircle, UserCheck, Globe, Radio, RefreshCw, X, ChevronDown } from 'lucide-react'
 import { Link } from 'wouter'
@@ -167,7 +168,7 @@ export default function MyProfile() {
     if (!file) return
     setRoomPhotoUploading(true)
     try {
-      const data = await compressImage(file, 1200, 0.85)
+      const data = await compressImageForUpload(file, { maxWidth: 1200 })
       const res = await api.upload.photo(data, 'room', file.name)
       if (res?.url) setRoomPhotoUrl(res.url)
     } catch (err: any) {
@@ -200,38 +201,12 @@ export default function MyProfile() {
     setActiveTab('Gallery')
   }, [])
 
-  // Compress + resize image client-side before upload (reduces payload from 5-15MB to <2MB)
-  const compressImage = (file: File, maxDim = 1500, quality = 0.82): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onerror = reject
-      reader.onload = () => {
-        const img = new Image()
-        img.onerror = reject
-        img.onload = () => {
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height, 1))
-          const w = Math.round(img.width * scale)
-          const h = Math.round(img.height * scale)
-          const canvas = document.createElement('canvas')
-          canvas.width = w; canvas.height = h
-          const ctx = canvas.getContext('2d')
-          if (!ctx) { resolve(reader.result as string); return }
-          ctx.fillStyle = '#ffffff'
-          ctx.fillRect(0, 0, w, h)
-          ctx.drawImage(img, 0, 0, w, h)
-          resolve(canvas.toDataURL('image/jpeg', quality))
-        }
-        img.src = reader.result as string
-      }
-      reader.readAsDataURL(file)
-    })
-
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     setAvatarUploading(true)
     try {
-      const data = await compressImage(file, 800, 0.88)
+      const data = await compressImageForUpload(file, { maxWidth: 800 })
       const res = await api.upload.photo(data, 'avatar', file.name)
       setEscortProfile((p: any) => ({ ...p, image: res.url }))
     } catch (err: any) {
@@ -260,7 +235,7 @@ export default function MyProfile() {
     let uploaded = 0
     try {
       for (const file of files) {
-        const data = await compressImage(file, 1500, 0.82)
+        const data = await compressImageForUpload(file, { maxWidth: 1400 })
         const res = await api.upload.photo(data, 'gallery', file.name)
         if (res?.url) { setGallery(g => [...g, res.url]); uploaded++ }
       }

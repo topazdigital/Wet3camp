@@ -43,8 +43,14 @@ async function req<T>(path: string, opts?: RequestInit): Promise<T> {
     headers: { ...headers, ...opts?.headers },
   })
   if (!res.ok) {
-    const body = await res.json().catch(() => ({ message: res.statusText }))
-    const err = new Error(body.message ?? res.statusText) as Error & { status: number; code?: string }
+    const body = await res.json().catch(() => ({ message: '' }))
+    // Oversized bodies are answered by the host's Apache/WAF with its own HTML
+    // error page, so there is no JSON message to show.
+    const message = body.message
+      || (res.status === 413 ? 'That photo is too large for the server to accept. Please choose a smaller one.' : '')
+      || (res.status === 406 ? 'The server could not accept that file. Please try a JPG or PNG photo.' : '')
+      || res.statusText
+    const err = new Error(message) as Error & { status: number; code?: string }
     err.status = res.status
     err.code   = body.code
     throw err

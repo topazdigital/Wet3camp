@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'wouter'
 import { api, getToken } from '@/lib/api'
+import { compressImageForUpload } from '@/lib/imageUpload'
 import { useAuth } from '@/lib/auth-context'
 import InAppCall from '@/components/InAppCall'
 
@@ -579,22 +580,14 @@ export default function MessagesPage() {
     setShowAttachMenu(false)
     setUploading(true)
     try {
-      const reader = new FileReader()
-      reader.onload = async () => {
-        try {
-          const base64 = reader.result as string
-          const { url } = await api.upload.photo(base64, 'gallery', file.name)
-          const msgText = `[img]${url}[/img]`
-          pushMsg(selected, msgText, true, { status: 'sent' })
-          api.messages.send(selected, msgText).catch(() => {})
-        } catch {
-          alert('Upload failed. Please try again.')
-        } finally {
-          setUploading(false)
-        }
-      }
-      reader.readAsDataURL(file)
-    } catch {
+      const base64 = await compressImageForUpload(file, { maxWidth: 1400 })
+      const { url } = await api.upload.photo(base64, 'gallery', file.name)
+      const msgText = `[img]${url}[/img]`
+      pushMsg(selected, msgText, true, { status: 'sent' })
+      api.messages.send(selected, msgText).catch(() => {})
+    } catch (err: any) {
+      alert(err?.message || 'Upload failed. Please try again.')
+    } finally {
       setUploading(false)
     }
   }
@@ -607,23 +600,22 @@ export default function MessagesPage() {
     setShowAttachMenu(false)
     setUploading(true)
     try {
-      const reader = new FileReader()
-      reader.onload = async () => {
-        try {
-          const base64 = reader.result as string
-          const { url } = await api.upload.photo(base64, 'gallery', file.name)
-          const sizeStr = formatFileSize(file.size)
-          const msgText = `[file name="${file.name}" size="${sizeStr}"]${url}[/file]`
-          pushMsg(selected, msgText, true, { status: 'sent', fileName: file.name, fileSize: sizeStr })
-          api.messages.send(selected, msgText).catch(() => {})
-        } catch {
-          alert('Upload failed. Please try again.')
-        } finally {
-          setUploading(false)
-        }
-      }
-      reader.readAsDataURL(file)
-    } catch {
+      const base64 = file.type.startsWith('image/')
+        ? await compressImageForUpload(file, { maxWidth: 1400 })
+        : await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onload = () => resolve(String(reader.result ?? ''))
+            reader.onerror = () => reject(new Error('Could not read that file.'))
+            reader.readAsDataURL(file)
+          })
+      const { url } = await api.upload.photo(base64, 'gallery', file.name)
+      const sizeStr = formatFileSize(file.size)
+      const msgText = `[file name="${file.name}" size="${sizeStr}"]${url}[/file]`
+      pushMsg(selected, msgText, true, { status: 'sent', fileName: file.name, fileSize: sizeStr })
+      api.messages.send(selected, msgText).catch(() => {})
+    } catch (err: any) {
+      alert(err?.message || 'Upload failed. Please try again.')
+    } finally {
       setUploading(false)
     }
   }

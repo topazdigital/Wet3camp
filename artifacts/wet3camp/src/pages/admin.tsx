@@ -5,6 +5,7 @@ import AdminPhotoGallery from '@/components/AdminPhotoGallery'
 import AdminSupportInbox, { SUPPORT_UNREAD_REFRESH_EVENT } from '@/components/AdminSupportInbox'
 import { useAuth } from '@/lib/auth-context'
 import { broadcastAccountDeleted } from '@/lib/api'
+import { compressImageForUpload } from '@/lib/imageUpload'
 import {
   Shield, Users, Calendar, BarChart2, Settings, Plus, Trash2, Edit2, CheckCircle2, XCircle,
   AlertTriangle, Lock, Mail, Eye, EyeOff, TrendingUp, Crown, Key, Instagram,
@@ -1476,24 +1477,7 @@ function EditEscortModal({ escort, onClose, onSaved }: { escort: AdminEscort; on
     const file = e.target.files?.[0]; if (!file) return
     setGalleryUploading(true)
     try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onerror = reject
-        reader.onload = () => {
-          const img = new Image()
-          img.onerror = reject
-          img.onload = () => {
-            const scale = Math.min(1, 1200 / Math.max(img.width, img.height))
-            const canvas = document.createElement('canvas')
-            canvas.width = Math.round(img.width * scale)
-            canvas.height = Math.round(img.height * scale)
-            canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
-            resolve(canvas.toDataURL('image/jpeg', 0.85))
-          }
-          img.src = reader.result as string
-        }
-        reader.readAsDataURL(file)
-      })
+      const base64 = await compressImageForUpload(file, { maxWidth: 1200 })
       const uploadData = await adminFetch('/upload', { method: 'POST', body: JSON.stringify({ data: base64, filename: file.name, type: 'admin-gallery' }) })
       if (uploadData?.url) {
         const updated = await adminFetch(`/admin/escorts/${escort.id}/gallery`, {
@@ -1531,31 +1515,11 @@ function EditEscortModal({ escort, onClose, onSaved }: { escort: AdminEscort; on
     setSettingProfile(null)
   }
 
-  const compressImage = (file: File): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onerror = reject
-      reader.onload = () => {
-        const img = new Image()
-        img.onerror = reject
-        img.onload = () => {
-          const scale = Math.min(1, 1200 / Math.max(img.width, img.height))
-          const canvas = document.createElement('canvas')
-          canvas.width = Math.round(img.width * scale)
-          canvas.height = Math.round(img.height * scale)
-          canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
-          resolve(canvas.toDataURL('image/jpeg', 0.85))
-        }
-        img.src = reader.result as string
-      }
-      reader.readAsDataURL(file)
-    })
-
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; if (!file) return
     setPhotoUploading(true); setError('')
     try {
-      const base64 = await compressImage(file)
+      const base64 = await compressImageForUpload(file, { maxWidth: 1200 })
       const data = await adminFetch('/upload', { method: 'POST', body: JSON.stringify({ data: base64, filename: file.name, type: 'admin-profile' }) })
       if (data?.url) setForm(f => ({ ...f, image: data.url }))
     } catch (err: any) { setError(err?.message || 'Photo upload failed.') }
@@ -1808,31 +1772,11 @@ function AddEscortModal({ onClose, onCreated }: { onClose: () => void; onCreated
     return () => clearTimeout(t)
   }, [form.city])
 
-  const compressImage = (file: File): Promise<string> =>
-    new Promise((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onerror = reject
-      reader.onload = () => {
-        const img = new Image()
-        img.onerror = reject
-        img.onload = () => {
-          const scale = Math.min(1, 1200 / Math.max(img.width, img.height))
-          const canvas = document.createElement('canvas')
-          canvas.width = Math.round(img.width * scale)
-          canvas.height = Math.round(img.height * scale)
-          canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height)
-          resolve(canvas.toDataURL('image/jpeg', 0.85))
-        }
-        img.src = reader.result as string
-      }
-      reader.readAsDataURL(file)
-    })
-
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]; if (!file) return
     setPhotoUploading(true); setError('')
     try {
-      const base64 = await compressImage(file)
+      const base64 = await compressImageForUpload(file, { maxWidth: 1200 })
       const data = await adminFetch('/upload', { method: 'POST', body: JSON.stringify({ data: base64, filename: file.name, type: 'gallery' }) })
       if (data?.url) setForm(f => ({ ...f, image: data.url }))
     } catch { setError('Photo upload failed.') }
@@ -4218,12 +4162,14 @@ function BlogMediaToolbar({ onInsert }: { onInsert: (snippet: string) => void })
   const upload = async (file: File, kind: 'image' | 'video') => {
     setError(''); setUploading(kind)
     try {
-      const dataUrl: string = await new Promise((resolve, reject) => {
-        const reader = new FileReader()
-        reader.onload = () => resolve(reader.result as string)
-        reader.onerror = reject
-        reader.readAsDataURL(file)
-      })
+      const dataUrl: string = kind === 'image'
+        ? await compressImageForUpload(file, { maxWidth: 1400 })
+        : await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onload = () => resolve(String(reader.result ?? ''))
+            reader.onerror = () => reject(new Error('Could not read that file.'))
+            reader.readAsDataURL(file)
+          })
       const result = await adminFetch('/upload', {
         method: 'POST',
         body: JSON.stringify({ data: dataUrl, filename: file.name, type: 'blog' }),

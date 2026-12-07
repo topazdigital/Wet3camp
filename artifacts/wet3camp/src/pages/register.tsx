@@ -8,6 +8,7 @@ import {
 } from 'lucide-react'
 import { useAuth } from '@/lib/auth-context'
 import { api, getToken, setToken } from '@/lib/api'
+import { compressImageForUpload } from '@/lib/imageUpload'
 import { safeInternalRedirect } from '@/lib/redirect'
 import { useSEO } from '@/lib/useSEO'
 import { useOAuthConfig } from '@/lib/oauth-config'
@@ -69,30 +70,10 @@ function calcAge(dob: string): number | null {
   return a
 }
 
+// Registration photos go through the same encoder as every other upload so the
+// JSON body always fits the host's 128 KB request limit.
 function compressRegistrationPhoto(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('Could not read photo'))
-    reader.onload = () => {
-      const img = new Image()
-      img.onerror = () => reject(new Error('Could not process photo'))
-      img.onload = () => {
-        const maxDimension = 1600
-        const scale = Math.min(1, maxDimension / Math.max(img.width, img.height, 1))
-        const canvas = document.createElement('canvas')
-        canvas.width = Math.max(1, Math.round(img.width * scale))
-        canvas.height = Math.max(1, Math.round(img.height * scale))
-        const context = canvas.getContext('2d')
-        if (!context) { resolve(reader.result as string); return }
-        context.fillStyle = '#ffffff'
-        context.fillRect(0, 0, canvas.width, canvas.height)
-        context.drawImage(img, 0, 0, canvas.width, canvas.height)
-        resolve(canvas.toDataURL('image/jpeg', 0.82))
-      }
-      img.src = reader.result as string
-    }
-    reader.readAsDataURL(file)
-  })
+  return compressImageForUpload(file, { maxWidth: 1400 })
 }
 
 function ServicesStep({ selServices, toggleService }: { selServices: string[]; toggleService: (s: string) => void }) {
