@@ -5,7 +5,7 @@ import AdminPhotoGallery from '@/components/AdminPhotoGallery'
 import AdminSupportInbox, { SUPPORT_UNREAD_REFRESH_EVENT } from '@/components/AdminSupportInbox'
 import { useAuth } from '@/lib/auth-context'
 import { broadcastAccountDeleted } from '@/lib/api'
-import { compressImageForUpload } from '@/lib/imageUpload'
+import { uploadBlob, uploadImage } from '@/lib/upload'
 import {
   Shield, Users, Calendar, BarChart2, Settings, Plus, Trash2, Edit2, CheckCircle2, XCircle,
   AlertTriangle, Lock, Mail, Eye, EyeOff, TrendingUp, Crown, Key, Instagram,
@@ -1477,8 +1477,7 @@ function EditEscortModal({ escort, onClose, onSaved }: { escort: AdminEscort; on
     const file = e.target.files?.[0]; if (!file) return
     setGalleryUploading(true)
     try {
-      const base64 = await compressImageForUpload(file, { maxWidth: 1200 })
-      const uploadData = await adminFetch('/upload', { method: 'POST', body: JSON.stringify({ data: base64, filename: file.name, type: 'admin-gallery' }) })
+      const uploadData = await uploadImage(file, { type: 'admin-gallery', maxWidth: 1600 })
       if (uploadData?.url) {
         const updated = await adminFetch(`/admin/escorts/${escort.id}/gallery`, {
           method: 'POST',
@@ -1519,8 +1518,7 @@ function EditEscortModal({ escort, onClose, onSaved }: { escort: AdminEscort; on
     const file = e.target.files?.[0]; if (!file) return
     setPhotoUploading(true); setError('')
     try {
-      const base64 = await compressImageForUpload(file, { maxWidth: 1200 })
-      const data = await adminFetch('/upload', { method: 'POST', body: JSON.stringify({ data: base64, filename: file.name, type: 'admin-profile' }) })
+      const data = await uploadImage(file, { type: 'admin-profile', maxWidth: 1600 })
       if (data?.url) setForm(f => ({ ...f, image: data.url }))
     } catch (err: any) { setError(err?.message || 'Photo upload failed.') }
     setPhotoUploading(false)
@@ -1776,8 +1774,7 @@ function AddEscortModal({ onClose, onCreated }: { onClose: () => void; onCreated
     const file = e.target.files?.[0]; if (!file) return
     setPhotoUploading(true); setError('')
     try {
-      const base64 = await compressImageForUpload(file, { maxWidth: 1200 })
-      const data = await adminFetch('/upload', { method: 'POST', body: JSON.stringify({ data: base64, filename: file.name, type: 'gallery' }) })
+      const data = await uploadImage(file, { type: 'gallery', maxWidth: 1600 })
       if (data?.url) setForm(f => ({ ...f, image: data.url }))
     } catch { setError('Photo upload failed.') }
     setPhotoUploading(false)
@@ -4162,18 +4159,9 @@ function BlogMediaToolbar({ onInsert }: { onInsert: (snippet: string) => void })
   const upload = async (file: File, kind: 'image' | 'video') => {
     setError(''); setUploading(kind)
     try {
-      const dataUrl: string = kind === 'image'
-        ? await compressImageForUpload(file, { maxWidth: 1400 })
-        : await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(String(reader.result ?? ''))
-            reader.onerror = () => reject(new Error('Could not read that file.'))
-            reader.readAsDataURL(file)
-          })
-      const result = await adminFetch('/upload', {
-        method: 'POST',
-        body: JSON.stringify({ data: dataUrl, filename: file.name, type: 'blog' }),
-      })
+      const result = kind === 'image'
+        ? await uploadImage(file, { type: 'blog', maxWidth: 1600 })
+        : await uploadBlob(file, { type: 'blog', filename: file.name })
       if (result?.url) {
         onInsert(kind === 'image' ? `\n\n![](${result.url})\n\n` : `\n\n[video](${result.url})\n\n`)
       } else {

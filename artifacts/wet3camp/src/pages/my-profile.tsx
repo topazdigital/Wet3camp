@@ -3,7 +3,7 @@ import Header from '@/components/Header'
 import Sidebar from '@/components/Sidebar'
 import { useAuth } from '@/lib/auth-context'
 import { api } from '@/lib/api'
-import { compressImageForUpload } from '@/lib/imageUpload'
+import { uploadImage } from '@/lib/upload'
 import { getSlug } from '@/data/escorts'
 import { Eye, Calendar, Star, Edit3, Camera, CheckCircle2, XCircle, MapPin, DollarSign, Users, Heart, MessageCircle, BarChart2, Zap, Crown, Smartphone, Instagram, Loader2, AlertCircle, UserCheck, Globe, Radio, RefreshCw, X, ChevronDown } from 'lucide-react'
 import { Link } from 'wouter'
@@ -168,8 +168,7 @@ export default function MyProfile() {
     if (!file) return
     setRoomPhotoUploading(true)
     try {
-      const data = await compressImageForUpload(file, { maxWidth: 1200 })
-      const res = await api.upload.photo(data, 'room', file.name)
+      const res = await uploadImage(file, { type: 'room', maxWidth: 1600 })
       if (res?.url) setRoomPhotoUrl(res.url)
     } catch (err: any) {
       console.error('[room photo upload]', err?.message ?? err)
@@ -206,8 +205,7 @@ export default function MyProfile() {
     if (!file) return
     setAvatarUploading(true)
     try {
-      const data = await compressImageForUpload(file, { maxWidth: 800 })
-      const res = await api.upload.photo(data, 'avatar', file.name)
+      const res = await uploadImage(file, { type: 'avatar', maxWidth: 900 })
       setEscortProfile((p: any) => ({ ...p, image: res.url }))
     } catch (err: any) {
       console.error('[avatar upload]', err?.message ?? err)
@@ -235,8 +233,7 @@ export default function MyProfile() {
     let uploaded = 0
     try {
       for (const file of files) {
-        const data = await compressImageForUpload(file, { maxWidth: 1400 })
-        const res = await api.upload.photo(data, 'gallery', file.name)
+        const res = await uploadImage(file, { type: 'gallery', maxWidth: 1600 })
         if (res?.url) { setGallery(g => [...g, res.url]); uploaded++ }
       }
       if (uploaded === 0) setGalleryError('No photos were uploaded. Please try again.')

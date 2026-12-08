@@ -9,6 +9,7 @@ import {
 import { useAuth } from '@/lib/auth-context'
 import { api, getToken, setToken } from '@/lib/api'
 import { compressImageForUpload } from '@/lib/imageUpload'
+import { MAX_PHOTO_DATA_URL, uploadDataUrl } from '@/lib/upload'
 import { safeInternalRedirect } from '@/lib/redirect'
 import { useSEO } from '@/lib/useSEO'
 import { useOAuthConfig } from '@/lib/oauth-config'
@@ -70,10 +71,10 @@ function calcAge(dob: string): number | null {
   return a
 }
 
-// Registration photos go through the same encoder as every other upload so the
-// JSON body always fits the host's 128 KB request limit.
+// Registration photos keep their full detail; anything past a single request's
+// budget is uploaded in slices instead of being shrunk further.
 function compressRegistrationPhoto(file: File): Promise<string> {
-  return compressImageForUpload(file, { maxWidth: 1400 })
+  return compressImageForUpload(file, { maxWidth: 1600, maxDataUrl: MAX_PHOTO_DATA_URL })
 }
 
 function ServicesStep({ selServices, toggleService }: { selServices: string[]; toggleService: (s: string) => void }) {
@@ -473,28 +474,15 @@ export default function RegisterPage() {
     setOauthProvider(provider); setAuthMethod('oauth')
   }
 
-  const uploadRegistrationPhotos = async (token: string) => {
+  const uploadRegistrationPhotos = async (_token: string) => {
     if (role !== 'escort' || photos.length === 0) return
 
     const upload = async (data: string, type: 'avatar' | 'gallery', index: number) => {
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          data,
-          filename: `registration-photo-${index + 1}.jpg`,
-          type,
-        }),
+      const result = await uploadDataUrl(data, {
+        type,
+        filename: `registration-photo-${index + 1}.jpg`,
       })
-      const result = await response.json().catch(() => ({}))
-      if (!response.ok) {
-        const error = new Error(result.message || 'Photo upload failed') as Error & { status?: number }
-        error.status = response.status
-        throw error
-      }
+      if (!result?.url) throw new Error('Photo upload failed')
       return result
     }
 

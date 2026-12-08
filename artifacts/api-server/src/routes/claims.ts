@@ -1,6 +1,9 @@
 import { Router } from 'express'
 import { randomInt } from 'node:crypto'
+import { mkdir, readdir, readFile, rename } from 'node:fs/promises'
+import path from 'node:path'
 import { getPool } from '../lib/db.js'
+import { CLAIM_VIDEO_DIR, CLAIM_VIDEO_PENDING_DIR } from './upload.js'
 import { requireAuth, type AuthRequest } from '../middlewares/requireAuth.js'
 import { mergeEscortProfiles } from '../lib/escort-merge.js'
 import {
@@ -205,6 +208,7 @@ router.post('/escorts/:id/claim', requireAuth, async (req: AuthRequest, res) => 
 
     let verificationVideo: Buffer | null = null
     let verificationVideoMime: string | null = null
+    let pendingClaimVideo: { name: string; ext: string } | null = null
     const config = await getClaimVerificationConfig(pool)
     if (!config.methods[method]) {
       res.status(503).json({ message: `${method === 'sms' ? 'SMS' : method === 'email' ? 'Email' : 'Video'} verification is not configured or the claim schema is not ready.` }); return
@@ -217,13 +221,42 @@ router.post('/escorts/:id/claim', requireAuth, async (req: AuthRequest, res) => 
         res.status(403).json({ message: `${method === 'sms' ? 'Phone' : 'Email'} verification is required before submitting this claim.` }); return
       }
     } else {
-      const dataUrl = String(req.body?.verification_video ?? '')
-      const match = dataUrl.match(/^data:(video\/(?:webm|mp4|quicktime));base64,([A-Za-z0-9+/]+={0,2})$/)
-      if (!match) { res.status(400).json({ message: 'Upload a WebM, MP4, or QuickTime video to submit this claim.' }); return }
-      verificationVideoMime = match[1]
-      verificationVideo = Buffer.from(match[2], 'base64')
-      if (!verificationVideo.length || verificationVideo.length > MAX_CLAIM_VIDEO_BYTES) {
-        res.status(413).json({ message: 'The verification video must be no larger than 8 MB.' }); return
+      // The browser stages the video with POST /api/upload/chunk (type
+      // 'claim-video') because a data URL of any real clip exceeds the host's
+      // 128 KB request ceiling. Small legacy clients can still post a data URL.
+      const token = typeof req.body?.verification_video_token === 'string'
+        ? req.body.verification_video_token.trim()
+        : ''
+      if (token) {
+        if (!/^[A-Za-z0-9_-]{8,64}$/.test(token)) {
+          res.status(400).json({ message: 'Upload the verification video again and retry.' }); return
+        }
+        const staged = (await readdir(CLAIM_VIDEO_PENDING_DIR).catch(() => [] as string[]))
+          .find(name => name.startsWith(`${token}.`))
+        if (!staged) {
+          res.status(400).json({ message: 'Upload the verification video again before submitting this claim.' }); return
+        }
+        const stagedExt = staged.split('.').pop() ?? 'webm'
+        verificationVideoMime = stagedExt === 'mp4' ? 'video/mp4'
+          : stagedExt === 'mov' ? 'video/quicktime'
+          : 'video/webm'
+        const stagedPath = path.join(CLAIM_VIDEO_PENDING_DIR, staged)
+        verificationVideo = await readFile(stagedPath)
+        if (!verificationVideo.length || verificationVideo.length > MAX_CLAIM_VIDEO_BYTES) {
+          res.status(413).json({ message: 'The verification video must be no larger than 8 MB.' }); return
+        }
+        pendingClaimVideo = { name: staged, ext: stagedExt }
+        // Keep the clip on disk, not duplicated into the claim row.
+        verificationVideo = null
+      } else {
+        const dataUrl = String(req.body?.verification_video ?? '')
+        const match = dataUrl.match(/^data:(video\/(?:webm|mp4|quicktime));base64,([A-Za-z0-9+/]+={0,2})$/)
+        if (!match) { res.status(400).json({ message: 'Upload a WebM, MP4, or QuickTime video to submit this claim.' }); return }
+        verificationVideoMime = match[1]
+        verificationVideo = Buffer.from(match[2], 'base64')
+        if (!verificationVideo.length || verificationVideo.length > MAX_CLAIM_VIDEO_BYTES) {
+          res.status(413).json({ message: 'The verification video must be no larger than 8 MB.' }); return
+        }
       }
     }
 
@@ -260,12 +293,23 @@ router.post('/escorts/:id/claim', requireAuth, async (req: AuthRequest, res) => 
       res.status(409).json({ message: 'You already have a pending claim for this profile' }); return
     }
 
-    await pool.query(
+    const insertResult: any = await pool.query(
       `INSERT INTO profile_claims
         (escort_id, user_id, merge_into_escort_id, message, status, verification_method, verification_video_data, verification_video_mime)
        VALUES (?,?,?,?, 'pending', ?, ?, ?)`,
       [escortId, req.userId, existingProfile?.id ?? null, message || null, method, verificationVideo, verificationVideoMime]
     )
+
+    if (pendingClaimVideo) {
+      const claimId = insertResult?.[0]?.insertId ?? insertResult?.insertId
+      if (claimId != null) {
+        await mkdir(CLAIM_VIDEO_DIR, { recursive: true }).catch(() => {})
+        await rename(
+          path.join(CLAIM_VIDEO_PENDING_DIR, pendingClaimVideo.name),
+          path.join(CLAIM_VIDEO_DIR, `claim-${claimId}.${pendingClaimVideo.ext}`),
+        ).catch((err: any) => console.error('[claim video rename]', err?.message ?? err))
+      }
+    }
 
     if (method === 'sms' || method === 'email') {
       claimOtpStore.delete(claimOtpKey(method, escortId, Number(req.userId)))
@@ -402,6 +446,28 @@ router.get('/admin/claims/:id/video', requireAuth, async (req: AuthRequest, res)
   const pool = getPool()
   if (!pool) { res.status(503).json({ message: 'Database not configured' }); return }
   try {
+    const claimId = String(req.params!.id)
+    const sendClip = (video: Buffer, mime: string, extension: string) => {
+      res.setHeader('Content-Type', mime)
+      res.setHeader('Content-Length', String(video.length))
+      res.setHeader('Content-Disposition', `inline; filename="claim-verification.${extension}"`)
+      res.setHeader('Cache-Control', 'private, no-store, max-age=0')
+      res.setHeader('X-Content-Type-Options', 'nosniff')
+      res.send(video)
+    }
+
+    // Videos staged through the chunked upload endpoint sit in the private
+    // directory beside the uploads folder, outside any static route.
+    if (/^[0-9]+$/.test(claimId)) {
+      for (const extension of ['webm', 'mp4', 'mov'] as const) {
+        const stored = await readFile(path.join(CLAIM_VIDEO_DIR, `claim-${claimId}.${extension}`)).catch(() => null)
+        if (!stored?.length) continue
+        const mime = extension === 'mp4' ? 'video/mp4' : extension === 'mov' ? 'video/quicktime' : 'video/webm'
+        sendClip(stored, mime, extension)
+        return
+      }
+    }
+
     const columns = await pool.getExistingColumns(['profile_claims'])
     if (!columns.has('profile_claims.verification_video_data') ||
         !columns.has('profile_claims.verification_video_mime')) {
@@ -409,7 +475,7 @@ router.get('/admin/claims/:id/video', requireAuth, async (req: AuthRequest, res)
     }
     const [[claim]] = await pool.query<any[]>(
       'SELECT verification_video_data, verification_video_mime FROM profile_claims WHERE id = ? LIMIT 1',
-      [req.params!.id],
+      [claimId],
     )
     if (!claim?.verification_video_data) { res.status(404).json({ message: 'No verification video is attached to this claim.' }); return }
     const allowedTypes = new Set(['video/webm', 'video/mp4', 'video/quicktime'])
@@ -420,12 +486,7 @@ router.get('/admin/claims/:id/video', requireAuth, async (req: AuthRequest, res)
     const video = Buffer.isBuffer(claim.verification_video_data)
       ? claim.verification_video_data
       : Buffer.from(claim.verification_video_data)
-    res.setHeader('Content-Type', mime)
-    res.setHeader('Content-Length', String(video.length))
-    res.setHeader('Content-Disposition', `inline; filename="claim-verification.${extension}"`)
-    res.setHeader('Cache-Control', 'private, no-store, max-age=0')
-    res.setHeader('X-Content-Type-Options', 'nosniff')
-    res.send(video)
+    sendClip(video, mime, extension)
   } catch (err: any) {
     console.error('[claim video]', err?.message ?? err)
     res.status(500).json({ message: 'Could not load the verification video.' })

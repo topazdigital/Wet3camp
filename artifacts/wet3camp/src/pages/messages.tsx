@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'wouter'
 import { api, getToken } from '@/lib/api'
-import { compressImageForUpload } from '@/lib/imageUpload'
+import { uploadBlob, uploadImage } from '@/lib/upload'
 import { useAuth } from '@/lib/auth-context'
 import InAppCall from '@/components/InAppCall'
 
@@ -580,8 +580,7 @@ export default function MessagesPage() {
     setShowAttachMenu(false)
     setUploading(true)
     try {
-      const base64 = await compressImageForUpload(file, { maxWidth: 1400 })
-      const { url } = await api.upload.photo(base64, 'gallery', file.name)
+      const { url } = await uploadImage(file, { type: 'chat', maxWidth: 1600 })
       const msgText = `[img]${url}[/img]`
       pushMsg(selected, msgText, true, { status: 'sent' })
       api.messages.send(selected, msgText).catch(() => {})
@@ -600,15 +599,7 @@ export default function MessagesPage() {
     setShowAttachMenu(false)
     setUploading(true)
     try {
-      const base64 = file.type.startsWith('image/')
-        ? await compressImageForUpload(file, { maxWidth: 1400 })
-        : await new Promise<string>((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onload = () => resolve(String(reader.result ?? ''))
-            reader.onerror = () => reject(new Error('Could not read that file.'))
-            reader.readAsDataURL(file)
-          })
-      const { url } = await api.upload.photo(base64, 'gallery', file.name)
+      const { url } = await uploadBlob(file, { type: 'chat', filename: file.name })
       const sizeStr = formatFileSize(file.size)
       const msgText = `[file name="${file.name}" size="${sizeStr}"]${url}[/file]`
       pushMsg(selected, msgText, true, { status: 'sent', fileName: file.name, fileSize: sizeStr })
@@ -648,19 +639,12 @@ export default function MessagesPage() {
       recorder.stream.getTracks().forEach(t => t.stop())
       if (blob.size < 500) { setRecording(false); return }
       try {
-        const reader = new FileReader()
-        reader.onload = async () => {
-          try {
-            const base64 = reader.result as string
-            const { url } = await api.upload.photo(base64, 'gallery', `voice-${Date.now()}.webm`)
-            const msgText = `[audio]${url}[/audio]`
-            pushMsg(convId, msgText, true, { status: 'sent' })
-            api.messages.send(convId, msgText).catch(() => {})
-          } catch {
-            alert('Voice upload failed.')
-          }
-        }
-        reader.readAsDataURL(blob)
+        const { url } = await uploadBlob(blob, { type: 'chat', filename: `voice-${Date.now()}.webm` })
+        const msgText = `[audio]${url}[/audio]`
+        pushMsg(convId, msgText, true, { status: 'sent' })
+        api.messages.send(convId, msgText).catch(() => {})
+      } catch {
+        alert('Voice upload failed.')
       } finally {
         setRecording(false)
       }

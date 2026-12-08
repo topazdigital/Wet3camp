@@ -6,6 +6,7 @@ import { Shield, Phone, Mail, Video, CheckCircle2, Clock, XCircle, ChevronRight,
 import { useAuth } from '@/lib/auth-context'
 import { useSEO } from '@/lib/useSEO'
 import { useOAuthConfig } from '@/lib/oauth-config'
+import { uploadBlob } from '@/lib/upload'
 
 async function apiFetch(path: string, opts?: RequestInit) {
   const token = localStorage.getItem('w3c_token') || localStorage.getItem('auth_token')
@@ -344,26 +345,20 @@ export default function ClaimProfile() {
     setVideoUrl(URL.createObjectURL(file))
   }
 
-  const blobToDataUrl = (blob: Blob) => new Promise<string>((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onerror = () => reject(new Error('Could not read the verification video.'))
-    reader.onload = () => typeof reader.result === 'string'
-      ? resolve(reader.result)
-      : reject(new Error('Could not read the verification video.'))
-    reader.readAsDataURL(blob)
-  })
-
   const submitVideoClaim = async () => {
     if (!videoBlob) { setError('Please record or upload a video first.'); return }
     if (videoBlob.size > 8 * 1024 * 1024) { setError('The verification video must be no larger than 8 MB.'); return }
     setLoading(true); setError('')
     try {
-      const videoData = await blobToDataUrl(videoBlob)
+      // The clip is staged privately in slices; the claim stores a reference.
+      const ext = videoBlob.type.includes('mp4') ? 'mp4' : videoBlob.type.includes('quicktime') ? 'mov' : 'webm'
+      const staged = await uploadBlob(videoBlob, { type: 'claim-video', filename: `verification.${ext}` })
+      if (!staged?.token) throw new Error('Could not upload the verification video.')
       const response = await apiFetch(`/escorts/${escortId}/claim`, {
         method: 'POST',
         body: JSON.stringify({
           verification_method: 'video',
-          verification_video: videoData,
+          verification_video_token: staged.token,
           message,
         }),
       })

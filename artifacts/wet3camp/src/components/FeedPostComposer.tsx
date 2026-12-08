@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { ImagePlus, LoaderCircle, Send, Smile, Video, X } from 'lucide-react'
 import { api, type FeedPost, type FeedPostMedia } from '@/lib/api'
-import { compressImageForUpload } from '@/lib/imageUpload'
+import { uploadBlob, uploadImage } from '@/lib/upload'
 
 const MAX_PHOTOS = 4
 const MAX_PHOTO_BYTES = 8 * 1024 * 1024
@@ -9,15 +9,6 @@ const MAX_VIDEO_BYTES = 30 * 1024 * 1024
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime', 'video/mov']
 const EMOJIS = ['😀', '🥰', '😉', '🔥', '✨', '❤️', '🌹', '👑']
-
-function readAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read this file'))
-    reader.onerror = () => reject(new Error('Could not read this file'))
-    reader.readAsDataURL(file)
-  })
-}
 
 export default function FeedPostComposer({ onPublished }: { onPublished: (post: FeedPost) => void }) {
   const [body, setBody] = useState('')
@@ -83,11 +74,10 @@ export default function FeedPostComposer({ onPublished }: { onPublished: (post: 
     try {
       const media: FeedPostMedia[] = []
       for (const file of files) {
-        // Photos are re-encoded to fit one request; videos are sent as-is.
-        const dataUrl = mediaKind === 'video'
-          ? await readAsDataUrl(file)
-          : await compressImageForUpload(file, { maxWidth: 1400 })
-        const uploaded = await api.upload.feed(dataUrl, file.name)
+        // Photos are re-encoded at full size; videos are sliced up on the way.
+        const uploaded = mediaKind === 'video'
+          ? await uploadBlob(file, { type: 'feed', filename: file.name })
+          : await uploadImage(file, { type: 'feed', maxWidth: 1600 })
         media.push({ type: mediaKind ?? (file.type.startsWith('video/') ? 'video' : 'image'), url: uploaded.url })
       }
       const post = await api.feed.createPost({ body: trimmedBody, media })
