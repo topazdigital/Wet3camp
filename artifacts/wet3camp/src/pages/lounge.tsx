@@ -153,6 +153,12 @@ export default function LoungePage() {
   const [contactError, setContactError] = useState('')
   const requestLock = useRef(new Set<LoungeCategory>())
   const recentSent = useRef(new Map<string, number>())
+  const composerRef = useRef<HTMLTextAreaElement>(null)
+
+  const focusComposer = () => {
+    composerRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    composerRef.current?.focus({ preventScroll: true })
+  }
   const categoryRef = useRef(category)
   categoryRef.current = category
 
@@ -335,7 +341,7 @@ export default function LoungePage() {
                   <span className="h-px w-6 bg-[#8B0000]" /> Public community / 01
                 </div>
                 <h1 className="text-2xl font-black tracking-tight text-[#f5f5f5] sm:text-3xl">The Lounge</h1>
-                <p className="mt-1.5 max-w-xl text-xs leading-5 text-[#b0b0b0] sm:text-sm">Public conversations for the Wet3Camp community. Sign in to post or contact an author privately.</p>
+                <p className="mt-1.5 max-w-xl text-xs leading-5 text-[#b0b0b0] sm:text-sm">Anyone can read the room, and any signed-in member can post. Keep anything personal to private messages.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 {isLoggedIn && (
@@ -364,10 +370,7 @@ export default function LoungePage() {
         <div className="mx-auto grid w-full max-w-[1220px] grid-cols-1 items-start gap-4 px-3 py-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_250px] lg:gap-4 lg:px-6 lg:py-5">
           <section className="min-w-0">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <h2 className="text-sm font-bold text-[#f5f5f5]">Public conversations</h2>
-                <p className="mt-1 text-[11px] text-[#999]">Anyone can read posts. Sign in to post or message an author privately.</p>
-              </div>
+              <h2 className="text-sm font-bold text-[#f5f5f5]">Public conversations</h2>
               <span data-testid="status-message-refresh" className="inline-flex items-center gap-1.5 text-[10px] text-[#999]">
                 <RefreshCw size={11} className={polling ? 'animate-spin' : ''} />
                 {polling ? 'Checking for updates' : lastUpdated ? `Updated ${relativeTime(lastUpdated.toISOString()).toLowerCase()}` : 'Waiting for updates'}
@@ -406,6 +409,7 @@ export default function LoungePage() {
               </label>
               <textarea
                 id="lounge-composer"
+                ref={composerRef}
                 data-testid="input-lounge-message"
                 value={body}
                 onChange={event => { setBody(event.target.value.slice(0, 800)); setSubmitError(''); setSubmitSuccess('') }}
@@ -473,8 +477,32 @@ export default function LoungePage() {
             ) : visibleMessages.length === 0 ? (
               <div data-testid="status-messages-empty" className="rounded-2xl border border-dashed border-[#444] bg-[#1a1a1a]/60 px-5 py-12 text-center">
                 <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#FFD700]/30 bg-[#FFD700]/10 text-[#FFD700]"><MessageCircle size={20} /></div>
-                <p className="text-sm font-semibold text-[#eee4da]">{searchQuery.trim() ? 'No posts match that search.' : 'A quiet room, for now.'}</p>
-                {!searchQuery.trim() && <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-[#a6978d]">Be the first to share something in {category === 'looking' ? 'Looking for' : 'General chat'}.</p>}
+                <p className="text-sm font-semibold text-[#eee4da]">{searchQuery.trim() ? 'No posts match that search.' : 'No posts yet — you can start it off.'}</p>
+                {!searchQuery.trim() && (
+                  <>
+                    <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-[#a6978d]">
+                      Anyone signed in can post in {category === 'looking' ? 'Looking for' : 'General chat'} — a question, an offer, or a hello.
+                    </p>
+                    {isLoggedIn ? (
+                      <button
+                        type="button"
+                        data-testid="button-lounge-first-post"
+                        onClick={focusComposer}
+                        className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#8B0000] px-4 text-xs font-bold text-white transition-colors hover:bg-[#a30000]"
+                      >
+                        <MessageCircle size={14} /> Write the first post
+                      </button>
+                    ) : (
+                      <Link
+                        data-testid="link-lounge-empty-login"
+                        href="/login?redirect=%2Flounge"
+                        className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#FFD700]/40 px-4 text-xs font-bold text-[#FFD700] transition-colors hover:bg-[#FFD700]/10"
+                      >
+                        Sign in to post
+                      </Link>
+                    )}
+                  </>
+                )}
               </div>
             ) : (
               <div data-testid="list-lounge-messages" className="space-y-2.5">
