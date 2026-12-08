@@ -343,7 +343,7 @@ export default function LoungePage() {
                 <p className="mt-1.5 max-w-xl text-xs leading-5 text-[#b0b0b0] sm:text-sm">Anyone can read the room, and any signed-in member can post. Keep anything personal to private messages.</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                {isLoggedIn && (
+                {isLoggedIn ? (
                   <button
                     type="button"
                     data-testid="button-lounge-hero-post"
@@ -352,6 +352,14 @@ export default function LoungePage() {
                   >
                     <ArrowUp size={14} /> Write a post
                   </button>
+                ) : (
+                  <Link
+                    data-testid="button-lounge-hero-post-login"
+                    href="/login?redirect=%2Flounge"
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#8B0000] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#a30000]"
+                  >
+                    <ArrowUp size={14} /> Sign in to post
+                  </Link>
                 )}
                 {isLoggedIn && (
                   <button
@@ -367,7 +375,7 @@ export default function LoungePage() {
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#8B0000]/20 text-[#FFD700]"><Users size={15} /></div>
                   <div>
                     <p className="text-[9px] font-bold uppercase tracking-[0.15em] text-[#999]">{isLoggedIn ? 'In the room' : 'Access'}</p>
-                    <p className="mt-0.5 text-xs font-semibold text-[#f1f1f1]">{isLoggedIn ? (onlineLoading ? 'Checking…' : `${onlineCount} online`) : 'Open to everyone'}</p>
+                    <p className="mt-0.5 text-xs font-semibold text-[#f1f1f1]">{isLoggedIn ? (onlineLoading ? 'Checking…' : `${onlineCount} online`) : 'Read free · sign in to post'}</p>
                   </div>
                   {isLoggedIn && <span className="ml-1 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-wider text-[#9fb495]"><span className="h-1.5 w-1.5 rounded-full bg-[#89a87e]" /> Live</span>}
                 </div>
