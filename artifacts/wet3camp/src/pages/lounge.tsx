@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link } from 'wouter'
-import { AlertCircle, ArrowUp, Check, Clock3, Hash, LockKeyhole, MessageCircle, RefreshCw, Search, ShieldCheck, Trash2, Users, Wifi } from 'lucide-react'
+import { AlertCircle, ArrowUp, Check, Clock3, Hash, LockKeyhole, MessageCircle, RefreshCw, Search, ShieldCheck, Trash2, Users } from 'lucide-react'
 import Header from '@/components/Header'
 import Sidebar from '@/components/Sidebar'
 import LoungeInbox from '@/components/lounge/LoungeInbox'
@@ -70,8 +70,7 @@ function MessageCard({ message, own, onRemove, removing, canMessage, onContact, 
             </span>
           </div>
           <p data-testid={`text-message-${message.id}`} className="mt-2.5 whitespace-pre-wrap break-words text-[13px] leading-[1.65] text-[#e0e0e0]">{message.body}</p>
-          <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#333] pt-2">
-            <span className="text-[10px] text-[#888]">Public Lounge post</span>
+          <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#333] pt-2">
             {own ? (
               <button
                 type="button"
@@ -347,6 +346,16 @@ export default function LoungePage() {
                 {isLoggedIn && (
                   <button
                     type="button"
+                    data-testid="button-lounge-hero-post"
+                    onClick={focusComposer}
+                    className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#8B0000] px-3.5 text-xs font-bold text-white transition-colors hover:bg-[#a30000]"
+                  >
+                    <ArrowUp size={14} /> Write a post
+                  </button>
+                )}
+                {isLoggedIn && (
+                  <button
+                    type="button"
                     data-testid="button-lounge-inbox"
                     onClick={() => { setInitialConversationId(null); setInboxOpen(true) }}
                     className="inline-flex min-h-10 items-center gap-2 rounded-xl border border-[#333] bg-[#0a0a0a]/75 px-3 text-xs font-semibold text-[#e0e0e0] transition-colors hover:border-[#FFD700] hover:bg-[#1a1a1a]"
@@ -400,7 +409,7 @@ export default function LoungePage() {
 
             <div className="mb-3 flex items-start gap-2 rounded-xl border border-[#FFD700]/25 bg-[#FFD700]/[0.04] px-3 py-2.5">
               <ShieldCheck size={14} className="mt-0.5 shrink-0 text-[#FFD700]" />
-              <p className="text-[10px] leading-4 text-[#c4c4c4]"><strong className="font-semibold text-[#FFD700]">Privacy reminder:</strong> posts are public. Don’t include phone numbers, email addresses, or other private contact details. Use private messages to contact another member.</p>
+              <p className="text-[10px] leading-4 text-[#c4c4c4]"><strong className="font-semibold text-[#FFD700]">Posts are public:</strong> be considerate, and send contact details by private message.</p>
             </div>
 
             <form onSubmit={sendMessage} className="mb-5 rounded-2xl border border-[#333] bg-[#1a1a1a] p-3.5 shadow-[0_12px_40px_rgba(0,0,0,.28)] sm:p-4">
@@ -531,9 +540,6 @@ export default function LoungePage() {
                 </div>
                 <span data-testid="text-online-count" className="rounded-full border border-[#28a745]/30 bg-[#28a745]/10 px-2 py-1 font-mono text-[10px] text-[#8fd19e]">{isLoggedIn ? onlineCount : '—'}</span>
               </div>
-              <div className="mb-3 flex items-center gap-2 border-b border-[#333] pb-3 text-[10px] text-[#999]">
-                <Wifi size={12} className="text-[#28a745]" /> Presence refreshes automatically
-              </div>
               {!isLoggedIn ? (
                 <div className="py-3 text-center">
                   <p className="text-[11px] leading-5 text-[#a6978d]">Sign in to see which members are active.</p>
@@ -550,14 +556,6 @@ export default function LoungePage() {
               )}
             </section>
 
-            <section className="rounded-2xl border border-[#333] bg-[#1a1a1a] p-4">
-              <div className="mb-3 flex items-center gap-2 text-[#FFD700]"><ShieldCheck size={15} /><h2 className="text-xs font-bold text-[#f1f1f1]">A good room for everyone</h2></div>
-              <ul data-testid="list-lounge-guidelines" className="space-y-2.5 text-[11px] leading-5 text-[#b0b0b0]">
-                <li className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#8B0000]" />Respect members and keep conversation considerate.</li>
-                <li className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#8B0000]" />Posts are public; do not include private contact details.</li>
-                <li className="flex gap-2"><span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#8B0000]" />Anyone can read. Every signed-in role can post.</li>
-              </ul>
-            </section>
             <p data-testid="text-lounge-member-note" className="flex items-start gap-2 px-2 text-[10px] leading-5 text-[#888]"><LockKeyhole size={11} className="mt-0.5 shrink-0" />Private messages are visible only to their participants.</p>
           </aside>
         </div>
